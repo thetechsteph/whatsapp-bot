@@ -7,5 +7,8 @@ export const logger ={
     },
      success: (message: string) => {
         console.log (` [SUCCESS] ${message}`);
+    },
+    warn: (message:string) => {
+        console.warn(`[WARNING] ${message}`);
     }
-}
+};
