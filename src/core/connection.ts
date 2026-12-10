@@ -8,6 +8,8 @@ import qrcode from 'qrcode-terminal';
 
 import { logger } from '../utils/logger.js';
 
+import { handleMessages } from './handler.js';
+
 type DisconnectError = {
     output?: {
         statusCode?: number;
@@ -19,6 +21,12 @@ export async function startConnection(): Promise<void> {
 
     const socket = makeWASocket({
         auth: state
+    });
+
+    socket.ev.on('messages.upsert', ({ messages, type }) => {
+        if (type !== 'notify') return;
+
+        handleMessages(messages);
     });
 
     socket.ev.on('creds.update', saveCreds);
