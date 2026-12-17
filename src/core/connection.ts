@@ -23,11 +23,11 @@ export async function startConnection(): Promise<void> {
         auth: state
     });
 
-    socket.ev.on('messages.upsert', ({ messages, type }) => {
-        if (type !== 'notify') return;
+   socket.ev.on('messages.upsert', ({ messages, type }) => {
+    if (type !== 'notify') return;
 
-        handleMessages(messages);
-    });
+    void handleMessages(socket, messages);
+});
 
     socket.ev.on('creds.update', saveCreds);
 
