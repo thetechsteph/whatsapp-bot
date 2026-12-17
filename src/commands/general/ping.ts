@@ -2,6 +2,7 @@ import type { BotCommand } from '../types.js';
 
 export const pingCommand: BotCommand = {
     name: 'ping',
+    aliases: ['p'],
     description: 'Check if the bot is online.',
     category: 'General',
 

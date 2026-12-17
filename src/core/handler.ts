@@ -1,8 +1,10 @@
+
 import type { WASocket, WAMessage } from '@whiskeysockets/baileys';
 
 import { extractMessageText } from '../utils/extractMessage.js';
 import { commands } from '../commands/index.js';
 import { config } from '../config/config.js';
+import { logger } from '../utils/logger.js';
 
 export async function handleMessages(
     socket: WASocket,
@@ -15,20 +17,34 @@ export async function handleMessages(
 
         if (!text.startsWith(config.prefix)) continue;
 
-        const commandName = text
+        const parts = text
             .slice(config.prefix.length)
             .trim()
-            .split(/\s+/)[0]
-            ?.toLowerCase();
+            .split(/\s+/);
+
+        const commandName = parts.shift()?.toLowerCase();
 
         if (!commandName) continue;
 
+        const args = parts;
+
         const command = commands.find(
-    (item) => item.name === commandName
-);
+            (item) =>
+                item.name === commandName ||
+                item.aliases?.includes(commandName)
+        );
 
-if (!command) continue;
+        if (!command) continue;
 
-await command.execute(socket, message);
+        try {
+            await command.execute(socket, message, args);
+        } catch (error: unknown) {
+            const errorMessage =
+                error instanceof Error ? error.message : String(error);
+
+            logger.error(
+                `Command "${command.name}" failed: ${errorMessage}`
+            );
+        }
     }
 }
