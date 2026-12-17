@@ -1,12 +1,13 @@
-import type { WASocket, WAMessage } from '@whiskeysockets/baileys';
+import type { BotCommand } from './types.js';
 
 import { pingCommand } from './general/ping.js';
+import { createMenuCommand } from './general/menu.js';
 
-type CommandHandler = (
-    socket: WASocket,
-    message: WAMessage
-) => Promise<void>;
+const availableCommands: BotCommand[] = [
+    pingCommand
+];
 
-export const commands: Record<string, CommandHandler> = {
-    ping: pingCommand
-};
+export const commands: BotCommand[] = [
+    ...availableCommands,
+    createMenuCommand(availableCommands)
+];

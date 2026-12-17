@@ -23,10 +23,12 @@ export async function handleMessages(
 
         if (!commandName) continue;
 
-        const command = commands[commandName];
+        const command = commands.find(
+    (item) => item.name === commandName
+);
 
-        if (!command) continue;
+if (!command) continue;
 
-        await command(socket, message);
+await command.execute(socket, message);
     }
 }

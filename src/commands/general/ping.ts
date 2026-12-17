@@ -1,14 +1,17 @@
-import type { WASocket, WAMessage } from '@whiskeysockets/baileys';
+import type { BotCommand } from '../types.js';
 
-export async function pingCommand(
-    socket: WASocket,
-    message: WAMessage
-): Promise<void> {
-    const chatId = message.key.remoteJid;
+export const pingCommand: BotCommand = {
+    name: 'ping',
+    description: 'Check if the bot is online.',
+    category: 'General',
 
-    if (!chatId) return;
+    async execute(socket, message) {
+        const chatId = message.key.remoteJid;
 
-    await socket.sendMessage(chatId, {
-        text: 'Pong! 🏓'
-    });
-}
+        if (!chatId) return;
+
+        await socket.sendMessage(chatId, {
+            text: 'Pong! 🏓'
+        });
+    }
+};
