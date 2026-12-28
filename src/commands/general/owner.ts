@@ -10,6 +10,6 @@ export const ownerInfoCommand: Command = {
             await ctx.reply('👤 No owner has been configured for this bot yet.');
             return;
         }
-        await ctx.reply(`👑 Owner: ${config.ownerName}\n📞 Contact: https://wa.me/${config.ownerNumber}`);
+        await ctx.reply(`👑 Owner: ${config.ownerName}`);
     },
 };

@@ -10,6 +10,9 @@
 import { isJidBroadcast, isJidGroup, isJidNewsletter, isJidStatusBroadcast } from '@whiskeysockets/baileys';
 import type { WAMessage, WASocket } from '@whiskeysockets/baileys';
 
+import { getAccessData, isApproved, isBlocked } from '../config/access.js';
+import { getIdentityKeys } from './identity.js';
+
 import { findCommand } from '../commands/index.js';
 import { CommandError } from '../commands/types.js';
 import type { Command, CommandContext } from '../commands/types.js';
@@ -54,20 +57,50 @@ function shouldIgnore(message: WAMessage): boolean {
 
 /** Returns a refusal message, or undefined when the sender may run the command. */
 async function checkPermissions(command: Command, ctx: CommandContext): Promise<string | undefined> {
-    if (command.ownerOnly && !ctx.isOwner) return '🛡️ This command is for the bot owner only.';
+    // The owner always has access.
+    if (!ctx.isOwner) {
+        const identities = getIdentityKeys(ctx.sender);
+
+        // Blocked users cannot use the bot.
+        if (isBlocked(identities)) {
+            return '🚫 You are not permitted to use this bot.';
+        }
+
+        // Private mode requires approval.
+        const { mode } = getAccessData();
+
+        if (mode === 'private' && !isApproved(identities)) {
+            return '🔒 This bot is currently private. You need approval to use it.';
+        }
+    }
+
+    // Preserve existing owner-only restrictions.
+    if (command.ownerOnly && !ctx.isOwner) {
+        return '🛡️ This command is for the bot owner only.';
+    }
 
     const needsGroup = command.groupOnly || command.adminOnly || command.botAdminRequired;
-    if (needsGroup && !ctx.isGroup) return '👥 This command only works inside a group.';
+
+    if (needsGroup && !ctx.isGroup) {
+        return '👥 This command only works inside a group.';
+    }
 
     if (command.adminOnly || command.botAdminRequired) {
         const group = await ctx.group();
-        if (command.adminOnly && !group.senderIsAdmin && !ctx.isOwner) return '🛡️ Only group admins can use this command.';
-        if (command.botAdminRequired && !group.botIsAdmin) return '🤖 I need to be a group admin to do that. Please make me an admin first.';
-    }
-    return undefined;
-}
 
-/** Returns seconds left to wait, or 0 when the command may run now. */
+        if (command.adminOnly && !group.senderIsAdmin && !ctx.isOwner) {
+            return '🛡️ Only group admins can use this command.';
+        }
+
+        if (command.botAdminRequired && !group.botIsAdmin) {
+            return '🤖 I need to be a group admin to do that. Please make me an admin first.';
+        }
+    }
+
+    return undefined;
+}/** Returns seconds left to wait, or 0 when the command may run now. */
+
+
 function checkCooldown(command: Command, ctx: CommandContext): number {
     if (ctx.isOwner) return 0;
 

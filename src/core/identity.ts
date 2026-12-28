@@ -16,6 +16,7 @@ import { logger } from '../utils/logger.js';
 /** "12345:7@s.whatsapp.net" -> "12345" (drops the device number and domain). */
 export const userPart = (jid: string | null | undefined): string | undefined => (jid ? jidDecode(jid)?.user : undefined);
 
+
 export async function resolveSender(socket: WASocket, message: WAMessage): Promise<SenderIdentity> {
     const chatId = message.key.remoteJid ?? '';
     const inGroup = isJidGroup(chatId) === true;
@@ -49,4 +50,11 @@ export async function resolveSender(socket: WASocket, message: WAMessage): Promi
         lid,
         name: message.pushName ?? 'Unknown',
     };
+}
+
+//collects known identity for a sender
+
+export function getIdentityKeys(sender: SenderIdentity): string[] {
+    return [...new Set([sender.jid, sender.pn, sender.lid]
+        .filter((jid): jid is string => Boolean(jid)))];
 }

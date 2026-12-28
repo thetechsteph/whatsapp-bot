@@ -5,7 +5,6 @@
 
 A modular WhatsApp bot written in **TypeScript** on top of [Baileys](https://github.com/WhiskeySockets/Baileys) (an unofficial WhatsApp Web library). It has 34 commands across general, group, utility, fun and owner categories, a self-generating menu, proper owner/admin permission checks, and **group status posting** (`.gcstatus`).
 
-> ⚠️ **Honest status:** the code typechecks, builds, and passes 49 automated tests that run the real message pipeline against a *simulated* WhatsApp connection. It has **not yet been run against live WhatsApp**. Treat the first real run as the final test. See [Known limitations](#known-limitations).
 
 ---
 

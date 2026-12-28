@@ -14,6 +14,8 @@ import { ownerCommands } from './owner/index.js';
 import type { Command } from './types.js';
 import { utilityCommands } from './utility/index.js';
 
+
+
 /** Built on first use (not at import time) because some commands import this file. */
 let registry: { all: Command[]; lookup: Map<string, Command> } | undefined;
 
