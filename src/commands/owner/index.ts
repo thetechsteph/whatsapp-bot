@@ -6,9 +6,11 @@ import { setprefixCommand } from './setprefix.js';
 import { shutdownCommand } from './shutdown.js';
 import { approveCommand } from './approve.js';
 import { revokeCommand } from './revoke.js';
+import { usersCommand } from './users.js';
 
 export const ownerCommands: Command[] = [
     approveCommand,
+    usersCommand,
     revokeCommand,
     broadcastCommand,
     restartCommand,
