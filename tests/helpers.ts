@@ -1,6 +1,5 @@
 /** A fake WhatsApp socket + message builder so the whole pipeline can be tested offline. */
 import type { GroupMetadata, WAMessage, WASocket } from '@whiskeysockets/baileys';
-import { approveUser } from '../src/config/access.js';
 
 export const OWNER_PN = '2348000000001@s.whatsapp.net';
 export const OWNER_LID = '7770001@lid';
