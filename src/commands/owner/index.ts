@@ -9,8 +9,10 @@ import { revokeCommand } from "./revoke.js";
 import { usersCommand } from "./users.js";
 import { blockCommand } from "./block.js";
 import { unblockCommand } from "./unblock.js";
+import { accessCommand } from './access.js';
 
 export const ownerCommands: Command[] = [
+  accessCommand,
   approveCommand,
   blockCommand,
   unblockCommand,
