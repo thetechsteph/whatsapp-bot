@@ -5,5 +5,13 @@ import { restartCommand } from './restart.js';
 import { setprefixCommand } from './setprefix.js';
 import { shutdownCommand } from './shutdown.js';
 import { approveCommand } from './approve.js';
+import { revokeCommand } from './revoke.js';
 
-export const ownerCommands: Command[] = [broadcastCommand, restartCommand, shutdownCommand, setprefixCommand, approveCommand];
+export const ownerCommands: Command[] = [
+    approveCommand,
+    revokeCommand,
+    broadcastCommand,
+    restartCommand,
+    shutdownCommand,
+    setprefixCommand,
+];
