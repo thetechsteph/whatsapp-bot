@@ -1,5 +1,6 @@
 import {
   DEFAULT_WELCOME_MESSAGE,
+  MAX_WELCOME_LENGTH,
   getWelcomeSettings,
   resetWelcomeSettings,
   setWelcomeEnabled,
@@ -34,10 +35,11 @@ export const welcomeCommand: Command = {
           `Status: ${settings.enabled ? "🟢 Enabled" : "🔴 Disabled"}\n` +
           `Message:\n${settings.message}\n\n` +
           `Use:\n` +
-          `• .welcome on\n` +
-          `• .welcome off\n` +
-          `• .welcome set <message>\n` +
-          `• .welcome reset`,
+          `• ${ctx.prefix}welcome on\n` +
+          `• ${ctx.prefix}welcome off\n` +
+          `• ${ctx.prefix}welcome set <message>\n` +
+          `• ${ctx.prefix}welcome reset\n\n` +
+          `Placeholders: {user} (the new member) and {group} (the group name)`,
       );
       return;
     }
@@ -54,11 +56,24 @@ export const welcomeCommand: Command = {
         break;
 
       case "set": {
-        const message = ctx.args.slice(1).join(" ").trim();
+        // Take the text exactly as typed after "set", so line breaks are kept.
+        const message = ctx.text.slice(ctx.args[0]?.length ?? 0).trim();
 
         if (!message) {
           throw new CommandError(
-            "Please provide a welcome message.\nExample: .welcome set Welcome {user} to {group}!",
+            `Please provide a welcome message.\nExample: ${ctx.prefix}welcome set Welcome {user} to {group}!`,
+          );
+        }
+        if (message.length > MAX_WELCOME_LENGTH) {
+          throw new CommandError(
+            `That message is too long (${message.length}/${MAX_WELCOME_LENGTH} characters).`,
+          );
+        }
+        // Without {user} the new member would not be mentioned.
+        if (!message.includes("{user}")) {
+          throw new CommandError(
+            "Your message must include {user} so new members are mentioned.\n" +
+              `Example: ${ctx.prefix}welcome set Welcome {user} to {group}!`,
           );
         }
 
@@ -76,7 +91,7 @@ export const welcomeCommand: Command = {
 
       default:
         throw new CommandError(
-          "Invalid option. Use .welcome, .welcome on, .welcome off, .welcome set <message>, or .welcome reset.",
+          `Invalid option. Use ${ctx.prefix}welcome, ${ctx.prefix}welcome on, ${ctx.prefix}welcome off, ${ctx.prefix}welcome set <message>, or ${ctx.prefix}welcome reset.`,
         );
     }
   },

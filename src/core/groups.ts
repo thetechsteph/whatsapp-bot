@@ -61,3 +61,17 @@ export async function loadGroupContext(
         botIsAdmin: admins.some(matches(botKeys)),
     };
 }
+
+/**
+ * The group's owner (its creator), or undefined when WhatsApp does not tell us.
+ * Uses the metadata "owner" field first, then falls back to the participant marked
+ * "superadmin". Shared by .gcinfo and .admins so both always agree.
+ */
+export function findGroupOwner(metadata: GroupMetadata): GroupParticipant | undefined {
+    const ownerKeys = [metadata.owner, metadata.ownerPn].map(userPart).filter((u): u is string => Boolean(u));
+
+    return (
+        metadata.participants.find((p) => participantKeys(p).some((key) => ownerKeys.includes(key))) ??
+        metadata.participants.find((p) => p.admin === 'superadmin' || p.isSuperAdmin === true)
+    );
+}
