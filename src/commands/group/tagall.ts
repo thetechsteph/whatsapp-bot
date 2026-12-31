@@ -1,4 +1,4 @@
-import { userPart } from '../../core/identity.js';
+import { jidsOf, mentionsOf } from '../../core/mentions.js';
 import type { Command } from '../types.js';
 
 export const tagallCommand: Command = {
@@ -14,10 +14,11 @@ export const tagallCommand: Command = {
         const { metadata } = await ctx.group();
         const members = metadata.participants;
 
-        const lines = members.map((member) => `• @${userPart(member.id)}`);
+        const tagged = await mentionsOf(ctx.socket, members);
+        const lines = tagged.map((m) => `• ${m.tag}`);
         const header = ctx.text ? `📣 ${ctx.text}` : '📣 Attention, everyone!';
 
         // One single message mentioning everybody (never one message per member).
-        await ctx.reply(`${header}\n\n${lines.join('\n')}`, members.map((m) => m.id));
+        await ctx.reply(`${header}\n\n${lines.join('\n')}`, jidsOf(tagged));
     },
 };

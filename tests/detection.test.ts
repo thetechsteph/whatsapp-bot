@@ -395,8 +395,8 @@ describe('.flags', () => {
         const { sent } = await runCmd(msg({ text: '.flags', ...asAdmin }));
         const text = String(sent[0]?.content['text']);
         assert.match(text, /\(deleted by the sender\)/);
-        assert.match(text, /From: @7770002/);
-        assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_LID]);
+        assert.match(text, /From: @2348000000002/);
+        assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_PN]);
     });
 
     it('dismisses a flag or all flags and records it in the moderation log', async () => {

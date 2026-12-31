@@ -1,6 +1,7 @@
 import { addLog } from '../../config/modlogs.js';
 import { MAX_REASON_LENGTH, addWarning, findMember, getSettings } from '../../config/moderation.js';
-import { canonicalId, getIdentityKeys, userPart } from '../../core/identity.js';
+import { canonicalId, getIdentityKeys } from '../../core/identity.js';
+import { mentionOf } from '../../core/mentions.js';
 import { handleThreshold } from '../../core/moderation/warnings.js';
 import { resolveTarget } from '../../core/target.js';
 import { getQuotedMessageId } from '../../utils/extractMessage.js';
@@ -58,17 +59,17 @@ export const warnCommand: Command = {
 
         const count = record.warnings.length;
         const { limit } = getSettings(ctx.chatId);
-        const memberId = target.participant.id;
+        const member = await mentionOf(ctx.socket, target.participant);
 
         // The @mention is how the member is notified.
         await ctx.reply(
             [
-                `⚠️ @${userPart(memberId)} has been warned.`,
+                `⚠️ ${member.tag} has been warned.`,
                 `📝 Reason: ${reason || 'No reason given'}`,
                 `📊 Warnings: ${count}/${limit}`,
                 `🛡️ By: ${ctx.sender.name}`,
             ].join('\n'),
-            [memberId],
+            [member.jid],
         );
 
         await handleThreshold(ctx, target, count);

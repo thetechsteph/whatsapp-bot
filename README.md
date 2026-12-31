@@ -3,7 +3,7 @@
 > *A loyal companion for your WhatsApp experience.*
 > **Project 002** of my *100 Projects* journey.
 
-A modular WhatsApp bot written in **TypeScript** on top of [Baileys](https://github.com/WhiskeySockets/Baileys) (an unofficial WhatsApp Web library). It has 49 commands across general, group, utility, fun and owner categories, a self-generating menu, proper owner/admin permission checks, and **group status posting** (`.gcstatus`), and a **warning and moderation system** with admin-reviewed spam/abuse flagging.
+A modular WhatsApp bot written in **TypeScript** on top of [Baileys](https://github.com/WhiskeySockets/Baileys) (an unofficial WhatsApp Web library). It has 62 commands across general, group, utility, fun and owner categories, a self-generating menu, proper owner/admin permission checks, and **group status posting** (`.gcstatus`), and a **warning and moderation system** with admin-reviewed spam/abuse flagging.
 
 
 ---
@@ -51,6 +51,20 @@ Default prefix is `.` (change with `.setprefix`). Commands marked 🛡️ need g
 | `.warnconfig` 🛡️ | Shows settings. `limit <1-20>` (default 5), `action <none\|notify\|kick>` (default `none`), `detection <on\|off>`, `alerts <on\|off>` |
 | `.modlogs [n]` 🛡️ | Recent moderation activity: who, to whom, what, why, when (UTC). Latest 200 entries per group are kept |
 | `.flags` 🛡️ | Messages the detector flagged for review. `.flags dismiss <number\|all>` clears them |
+| `.leaderboard [period]` (`.lb`) | Top 10 most active members with counts and the group total |
+| `.topactive [period]` | Top 5 most active members |
+| `.leastactive [period]` | Bottom 5 of the members who sent at least one message |
+| `.activity [period]` (`.stats`) | Total messages, active vs silent members, average, busiest member |
+| `.rank [period]` | Your rank and message count, or another member's (reply or @mention) |
+| `.setevent <name> \| <description>` 🛡️ | Starts a competition event (one active event per group) |
+| `.setpoints <1-1000>` 🛡️ | Points per correct answer for the active event (default 1; only affects later answers) |
+| `.correct` / `.wrong` 🛡️ | **Reply** to a participant's answer to add / deduct the event's points. Each answer message can be scored once |
+| `.mypoints` (`.points`) | Your score and rank in the active event (admins can check others) |
+| `.updateleaderboard` 🛡️ | Publishes the current scoreboard (top 10) to the group |
+| `.endevent` 🛡️ | Ends the event, posts the final results and freezes them |
+| `.eventhistory [number]` (`.events`) | Past events with winners, or one event's full results |
+
+Activity `period` is `day` (today), `week` (last 7 days, the default) or `month` (last 30 days); `daily`/`weekly`/`monthly` and `d`/`w`/`m` also work.
 | `.tagall [message]` 🛡️ (`.everyone`) | Mentions everyone in **one** message (60 s cooldown) |
 | `.hidetag <message>` 🛡️ (`.announce`) | Notifies everyone without showing names (60 s cooldown) |
 | `.group` | Lists group commands |
@@ -130,7 +144,7 @@ For a normal run: `npm run build && npm start`.
 |---|---|
 | `npm run dev` | Run with auto-restart (`tsx watch`) |
 | `npm run typecheck` | Strict TypeScript check (source + tests) |
-| `npm test` | 153 offline tests |
+| `npm test` | 219 offline tests |
 | `npm run build` | Compile to `dist/` |
 | `npm start` | Run the compiled bot |
 
@@ -207,6 +221,26 @@ A message that reaches a score of 3 is **flagged** and appears in `.flags`. Dete
 { "mild": ["word1", "word2"], "severe": ["word3"] }
 ```
 
+## Activity tracking
+
+The bot counts messages sent by members **in groups**, separately for each group, in `data/activity.json`. **Only numbers are stored, never message text.** Not counted: the bot's own messages, private chats, reactions, edits, deletions, group notices (joins/leaves) and duplicates. The same person is counted once even if WhatsApp shows them as a phone number and as a LID. Days are UTC and counts older than 35 days are deleted automatically. Only current group members are ranked. Names come from the name a member had when they last spoke, so leaderboards do not tag anyone unless a name was never saved.
+
+Counts are saved in the background every few seconds and again at shutdown, so a hard crash can lose the last few seconds of counts. Statistics start when the bot first sees a group, and the commands say so when a period reaches back before that.
+
+## Competitions and trivia
+
+Admins run a quiz with `.setevent`, set the points with `.setpoints`, and score answers by **replying** to them with `.correct` or `.wrong`. Events and scores are saved per group in `data/events.json`, so they survive restarts.
+
+- **No double scoring:** each answer message can be scored once, for or against; a second `.correct`/`.wrong` on it is refused. You cannot score your own answer, and the bot cannot be scored.
+- **Frozen results:** `.endevent` ends the event and keeps its results (the last 20 events per group). Nothing can change an ended event; `.correct`, `.wrong`, `.setpoints` and `.updateleaderboard` only work on the active event.
+- **Scores are a log of awards** (who, how many points, which message, which admin); totals are added up from it. Scores can go below zero with `.wrong`.
+- **Separate from activity:** competition scores live in their own file and commands, and never mix with `.leaderboard`/`.rank` (message-count) rankings.
+- Names on scoreboards come from names the activity tracker already saw, so a participant who has never been seen speaking may be tagged by phone number instead.
+
+## Tagging members
+
+Commands that tag people (`.tagall`, `.hidetag`, `.admins`, `.warn`, welcome messages, ...) tag by **phone number**, because tags made with an anonymous LID often fail to notify the person. The phone number is taken from the group's member list, or looked up from the LID. A LID is used only if no phone number can be found.
+
 ## Known limitations
 
 - **Not live-tested.** Pairing, sending, stickers, group status and the third-party APIs (OpenWeather, LibreTranslate, is.gd) have not been exercised against the real services. WhatsApp pairing has had breakages across Baileys 7.x releases; if you see code 405 or pairing failures, check the Baileys issues.
@@ -221,6 +255,9 @@ A message that reaches a score of 3 is **flagged** and appears in `.flags`. Dete
 - Detection memory (recent activity) resets when the bot restarts.
 - `.warn` needs a reply; a warned member is notified by an @mention in the group, not a private message.
 - Because of the access gate, in private mode members who are not approved cannot use `.warnings` on themselves, although warnings and detection still apply to them.
+- A mistaken `.correct`/`.wrong` cannot be undone (there is no `.undo`); the answer cannot be re-scored.
+- Activity statistics cover only the time since the bot started tracking a group; month and week views are rolling windows, not calendar weeks or months.
+- Tagging by phone number depends on WhatsApp providing the number; in the rare case it cannot be found, that one tag falls back to the LID and may not notify.
 - No database, plugin hot-loading or AI features yet.
 
 ## Future improvements

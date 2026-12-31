@@ -4,6 +4,7 @@
  */
 import type { WASocket } from "@whiskeysockets/baileys";
 
+import { trackMessages } from "./activity.js";
 import { handleMessages } from "./handler.js";
 import { invalidateGroup } from "./groups.js";
 import { inspectMessages, markDeletedMessages } from "./moderation/inspect.js";
@@ -16,6 +17,10 @@ export function registerEvents(socket: WASocket): void {
     if (type !== "notify") return;
     handleMessages(socket, messages).catch((error: unknown) =>
       logger.error(`Unhandled: ${String(error)}`),
+    );
+    // Count the messages (numbers only) for the activity leaderboards.
+    trackMessages(socket, messages).catch((error: unknown) =>
+      logger.error(`Activity tracking failed: ${String(error)}`),
     );
     // Moderation detection runs separately from commands (and only where an admin enabled it).
     inspectMessages(socket, messages).catch((error: unknown) =>

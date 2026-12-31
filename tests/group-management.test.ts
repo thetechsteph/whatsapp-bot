@@ -185,8 +185,8 @@ describe('welcome messages when members join', () => {
 
         assert.equal(sent.length, 1);
         assert.equal(sent[0]?.jid, GROUP);
-        assert.match(String(sent[0]?.content['text']), /Welcome @7770002 to \*Round Table\*/);
-        assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_LID]);
+        assert.match(String(sent[0]?.content['text']), /Welcome @2348000000002 to \*Round Table\*/);
+        assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_PN]);
         resetWelcomeSettings(GROUP);
     });
 
@@ -197,7 +197,7 @@ describe('welcome messages when members join', () => {
         const { socket, sent } = makeSocket();
         await sendWelcome(socket, GROUP, [joiner, { id: ADMIN_LID }]);
         assert.equal(sent.length, 1);
-        assert.match(String(sent[0]?.content['text']), /@7770002, @7770003/);
+        assert.match(String(sent[0]?.content['text']), /@2348000000002, @2348000000003/);
         assert.equal((sent[0]?.content['mentions'] as string[]).length, 2);
         resetWelcomeSettings(GROUP);
     });
@@ -228,7 +228,7 @@ describe('welcome messages when members join', () => {
         setWelcomeMessage(GROUP, 'Hello {user}\nWelcome to {group}');
         const { socket, sent } = makeSocket(groupMetadata({ subject: 'Cash $& Club' }));
         await sendWelcome(socket, GROUP, [joiner]);
-        assert.equal(sent[0]?.content['text'], 'Hello @7770002\nWelcome to Cash $& Club');
+        assert.equal(sent[0]?.content['text'], 'Hello @2348000000002\nWelcome to Cash $& Club');
         resetWelcomeSettings(GROUP);
     });
 
@@ -267,8 +267,8 @@ describe('.groupinfo and .admins', () => {
         assert.match(text, /Participants: 3/);
         assert.match(text, /Admins: 1 \(\.admins to list them\)/);
         assert.match(text, /Created: \d+ \w+ \d{4}/);
-        assert.match(text, /Owner: @7770003/);
-        assert.deepEqual(sent[0]?.content['mentions'], [ADMIN_LID]);
+        assert.match(text, /Owner: @2348000000003/);
+        assert.deepEqual(sent[0]?.content['mentions'], [ADMIN_PN]);
     });
 
     it('leaves out information WhatsApp did not provide', async () => {
@@ -285,7 +285,7 @@ describe('.groupinfo and .admins', () => {
 
     it('finds the owner from the "superadmin" marker when the owner field is missing', async () => {
         const { texts } = await run(msg({ text: '.groupinfo', ...asMember }), groupMetadata({ owner: undefined }));
-        assert.match(texts()[0] ?? '', /Owner: @7770003/);
+        assert.match(texts()[0] ?? '', /Owner: @2348000000003/);
     });
 
     it('.admins lists the owner first, labelled, then the other admins', async () => {
@@ -294,8 +294,8 @@ describe('.groupinfo and .admins', () => {
         const { sent } = await run(msg({ text: '.admins', ...asMember }), meta);
         const text = String(sent[0]?.content['text']);
         assert.match(text, /Group admins \(2\)/);
-        assert.ok(text.indexOf('👑 Owner: @7770003') < text.indexOf('🛡️ @7770002'), 'owner must come first');
-        assert.deepEqual(sent[0]?.content['mentions'], [ADMIN_LID, MEMBER_LID]);
+        assert.ok(text.indexOf('👑 Owner: @2348000000003') < text.indexOf('🛡️ @2348000000002'), 'owner must come first');
+        assert.deepEqual(sent[0]?.content['mentions'], [ADMIN_PN, MEMBER_PN]);
     });
 
     it('.admins still works when the owner cannot be identified', async () => {

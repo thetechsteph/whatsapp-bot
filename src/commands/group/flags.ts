@@ -1,6 +1,7 @@
 import { addLog } from '../../config/modlogs.js';
 import { dismissAllFlags, dismissFlag, listFlags } from '../../config/flags.js';
-import { canonicalId, userPart } from '../../core/identity.js';
+import { canonicalId } from '../../core/identity.js';
+import { mentionsOf } from '../../core/mentions.js';
 import { formatDateTime } from '../../utils/format.js';
 import type { Command } from '../types.js';
 import { CommandError } from '../types.js';
@@ -49,12 +50,16 @@ export const flagsCommand: Command = {
         }
 
         // A saved display name is used; an @mention (which notifies) is only a fallback.
+        const shown = flags.slice(0, SHOWN);
+        const unnamed = [...new Set(shown.filter((f) => !f.senderName).map((f) => f.sender))];
+        const tags = new Map((await mentionsOf(ctx.socket, unnamed)).map((m, i) => [unnamed[i] as string, m] as const));
         const mentions: string[] = [];
-        const lines = flags.slice(0, SHOWN).map((flag) => {
+        const lines = shown.map((flag) => {
             let who = flag.senderName;
-            if (!who) {
-                mentions.push(flag.sender);
-                who = `@${userPart(flag.sender)}`;
+            const tag = tags.get(flag.sender);
+            if (!who && tag) {
+                mentions.push(tag.jid);
+                who = tag.tag;
             }
             const body = flag.deleted ? '_(deleted by the sender)_' : flag.excerpt ? `“${flag.excerpt}”` : '_(no text)_';
             return [

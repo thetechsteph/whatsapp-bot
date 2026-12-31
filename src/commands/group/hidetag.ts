@@ -1,3 +1,4 @@
+import { jidsOf, mentionsOf } from '../../core/mentions.js';
 import { getQuotedText } from '../../utils/extractMessage.js';
 import type { Command } from '../types.js';
 import { CommandError } from '../types.js';
@@ -18,6 +19,6 @@ export const hidetagCommand: Command = {
         const { metadata } = await ctx.group();
 
         // The mentions list pings everyone, but the text contains no @names, so it looks clean.
-        await ctx.socket.sendMessage(ctx.chatId, { text, mentions: metadata.participants.map((m) => m.id) });
+        await ctx.socket.sendMessage(ctx.chatId, { text, mentions: jidsOf(await mentionsOf(ctx.socket, metadata.participants)) });
     },
 };

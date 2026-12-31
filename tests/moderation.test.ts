@@ -54,11 +54,11 @@ describe('.warn', () => {
     it('warns the replied-to member, shows "Warnings: 1/5", and notifies them with a mention', async () => {
         const { sent } = await run(warn('.warn Spamming links', { quotedId: 'A1' }));
         const text = String(sent[0]?.content['text']);
-        assert.match(text, /@7770002 has been warned/);
+        assert.match(text, /@2348000000002 has been warned/);
         assert.match(text, /Reason: Spamming links/);
         assert.match(text, /Warnings: 1\/5/);
         assert.match(text, /By: Ada/);
-        assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_LID]);
+        assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_PN]);
         assert.equal(findMember(GROUP, [MEMBER_LID])?.warnings.length, 1);
     });
 
@@ -279,8 +279,8 @@ describe('reaching the warning limit', () => {
         updateSettings(GROUP, { limit: 2, action: 'notify' });
         const { sent, kicks } = await run(warnTimes(2));
         const alert = sent.find((s) => /reached the warning limit/.test(String(s.content['text'])));
-        assert.match(String(alert?.content['text']), /Admins: @7770003/);
-        assert.ok((alert?.content['mentions'] as string[]).includes(ADMIN_LID));
+        assert.match(String(alert?.content['text']), /Admins: @2348000000003/);
+        assert.ok((alert?.content['mentions'] as string[]).includes(ADMIN_PN));
         assert.equal(kicks.length, 0);
     });
 
@@ -328,7 +328,7 @@ describe('.modlogs', () => {
         const text = texts()[0] ?? '';
         assert.ok(text.indexOf('Reset warnings') < text.indexOf('Warn ·'), 'newest entry first');
         assert.match(text, /\d{1,2} \w{3} \d{4}, \d{2}:\d{2} UTC/);
-        assert.match(text, /Ada → @7770002/);
+        assert.match(text, /Ada → @2348000000002/);
         assert.match(text, /Reason: Spamming/);
     });
 

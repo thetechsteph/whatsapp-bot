@@ -1,5 +1,5 @@
 import { findGroupOwner } from '../../core/groups.js';
-import { userPart } from '../../core/identity.js';
+import { jidsOf, mentionOf, mentionsOf } from '../../core/mentions.js';
 import type { Command } from '../types.js';
 
 export const adminsCommand: Command = {
@@ -20,12 +20,10 @@ export const adminsCommand: Command = {
         const others = owner ? admins.filter((admin) => admin.id !== owner.id) : admins;
 
         // "@user" text + the mentions list makes WhatsApp show real names instead of numbers.
-        const lines = [
-            ...(owner ? [`👑 Owner: @${userPart(owner.id)}`] : []),
-            ...others.map((admin) => `🛡️ @${userPart(admin.id)}`),
-        ];
-        const mentions = [...(owner ? [owner.id] : []), ...others.map((admin) => admin.id)];
+        const ownerTag = owner ? await mentionOf(ctx.socket, owner) : undefined;
+        const otherTags = await mentionsOf(ctx.socket, others);
+        const lines = [...(ownerTag ? [`👑 Owner: ${ownerTag.tag}`] : []), ...otherTags.map((m) => `🛡️ ${m.tag}`)];
 
-        await ctx.reply(`🛡️ *Group admins (${admins.length})*\n\n${lines.join('\n')}`, mentions);
+        await ctx.reply(`🛡️ *Group admins (${admins.length})*\n\n${lines.join('\n')}`, jidsOf([...(ownerTag ? [ownerTag] : []), ...otherTags]));
     },
 };

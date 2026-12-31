@@ -1,5 +1,6 @@
 import { findMember, getSettings } from '../../config/moderation.js';
-import { getIdentityKeys, userPart } from '../../core/identity.js';
+import { getIdentityKeys } from '../../core/identity.js';
+import { mentionOf } from '../../core/mentions.js';
 import { resolveTarget } from '../../core/target.js';
 import { formatDateTime } from '../../utils/format.js';
 import { getMentionedJids, getQuotedAuthor } from '../../utils/extractMessage.js';
@@ -37,8 +38,10 @@ export const warningsCommand: Command = {
         const { limit } = getSettings(ctx.chatId);
         const record = findMember(ctx.chatId, getIdentityKeys(identity));
         const count = record?.warnings.length ?? 0;
-        const who = isSelf ? 'You have' : `${record?.name || `@${userPart(identity.lid ?? identity.pn ?? identity.jid)}`} has`;
-        const mentions = !isSelf && !record?.name ? [identity.lid ?? identity.pn ?? identity.jid] : undefined;
+        // A saved name is used; a tag (which notifies) is only a fallback when no name was saved.
+        const tagged = !isSelf && !record?.name ? await mentionOf(ctx.socket, identity.pn ?? identity.lid ?? identity.jid) : undefined;
+        const who = isSelf ? 'You have' : `${record?.name || tagged?.tag} has`;
+        const mentions = tagged ? [tagged.jid] : undefined;
 
         if (!record || count === 0) {
             await ctx.reply(`✅ ${who} no warnings. (0/${limit})`, mentions);

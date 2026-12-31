@@ -1,6 +1,6 @@
 import { getLogs } from '../../config/modlogs.js';
 import type { ModAction, ModLogEntry } from '../../config/modlogs.js';
-import { userPart } from '../../core/identity.js';
+import { mentionsOf } from '../../core/mentions.js';
 import { formatDateTime } from '../../utils/format.js';
 import type { Command } from '../types.js';
 import { CommandError } from '../types.js';
@@ -42,13 +42,16 @@ export const modlogsCommand: Command = {
             return;
         }
 
-        // Names saved at the time are shown; an @mention is only a fallback when no name was saved.
+        // Names saved at the time are shown; a tag (which notifies) is only a fallback when no name was saved.
+        const unnamed = [...new Set(entries.flatMap((e) => [!e.byName ? e.by : '', e.target && !e.targetName ? e.target : '']).filter(Boolean))];
+        const tags = new Map((await mentionsOf(ctx.socket, unnamed)).map((m, i) => [unnamed[i] as string, m] as const));
         const mentions: string[] = [];
         const nameOf = (id: string | undefined, name: string | undefined): string => {
             if (name) return name;
-            if (!id) return 'Unknown';
-            mentions.push(id);
-            return `@${userPart(id)}`;
+            const tag = id ? tags.get(id) : undefined;
+            if (!tag) return 'Unknown';
+            mentions.push(tag.jid);
+            return tag.tag;
         };
 
         const lines = entries.map((e: ModLogEntry) => {

@@ -1,5 +1,5 @@
 import { findGroupOwner } from '../../core/groups.js';
-import { userPart } from '../../core/identity.js';
+import { mentionOf } from '../../core/mentions.js';
 import { formatDate } from '../../utils/format.js';
 import type { Command } from '../types.js';
 
@@ -12,7 +12,8 @@ export const gcinfoCommand: Command = {
     cooldownSeconds: 5,
     async run(ctx) {
         const { metadata, admins } = await ctx.group();
-        const ownerId = findGroupOwner(metadata)?.id ?? metadata.owner ?? metadata.ownerPn;
+        const ownerPerson = findGroupOwner(metadata) ?? metadata.owner ?? metadata.ownerPn;
+        const ownerTag = ownerPerson ? await mentionOf(ctx.socket, ownerPerson) : undefined;
         const yesNo = (value: boolean | undefined): string => (value ? 'Yes' : 'No');
 
         const lines = [
@@ -22,7 +23,7 @@ export const gcinfoCommand: Command = {
             `👤 Participants: ${metadata.participants.length}`,
             `🛡️ Admins: ${admins.length} (${ctx.prefix}admins to list them)`,
             // Only shown when WhatsApp provides them (never "Unknown").
-            ...(ownerId ? [`👑 Owner: @${userPart(ownerId)}`] : []),
+            ...(ownerTag ? [`👑 Owner: ${ownerTag.tag}`] : []),
             ...(metadata.creation ? [`📅 Created: ${formatDate(metadata.creation)}`] : []),
             '',
             `🔒 Only admins can send messages: ${yesNo(metadata.announce)}`,
@@ -35,6 +36,6 @@ export const gcinfoCommand: Command = {
         if (metadata.linkedParent) lines.push('🏰 Part of a community: Yes');
         if (metadata.isCommunityAnnounce) lines.push('📣 This is a community announcement group');
 
-        await ctx.reply(lines.join('\n'), ownerId ? [ownerId] : undefined);
+        await ctx.reply(lines.join('\n'), ownerTag ? [ownerTag.jid] : undefined);
     },
 };

@@ -1,6 +1,7 @@
 import { addLog } from '../../config/modlogs.js';
 import { clearWarnings } from '../../config/moderation.js';
-import { canonicalId, getIdentityKeys, userPart } from '../../core/identity.js';
+import { canonicalId, getIdentityKeys } from '../../core/identity.js';
+import { mentionOf } from '../../core/mentions.js';
 import { resolveTarget } from '../../core/target.js';
 import type { Command } from '../types.js';
 
@@ -19,8 +20,9 @@ export const resetwarningsCommand: Command = {
             usage: `Reply to a member's message (or @mention them) with ${ctx.prefix}resetwarnings.`,
         });
 
-        const who = `@${userPart(target.participant?.id ?? target.identity.jid)}`;
-        const mention = [target.participant?.id ?? target.identity.jid];
+        const tagged = await mentionOf(ctx.socket, target.participant ?? target.identity.pn ?? target.identity.lid ?? target.identity.jid);
+        const who = tagged.tag;
+        const mention = [tagged.jid];
 
         const cleared = clearWarnings(ctx.chatId, getIdentityKeys(target.identity));
         if (cleared === 0) {

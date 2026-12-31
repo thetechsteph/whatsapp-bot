@@ -8,7 +8,8 @@ import type { CommandContext } from '../../commands/types.js';
 import { addLog } from '../../config/modlogs.js';
 import { clearWarnings, getSettings } from '../../config/moderation.js';
 import { invalidateGroup } from '../groups.js';
-import { canonicalId, getIdentityKeys, userPart } from '../identity.js';
+import { canonicalId, getIdentityKeys } from '../identity.js';
+import { jidsOf, mentionOf, mentionsOf } from '../mentions.js';
 import type { Target } from '../target.js';
 import { logger } from '../../utils/logger.js';
 
@@ -17,8 +18,9 @@ export async function handleThreshold(ctx: CommandContext, target: Target, count
     if (count < settings.limit) return;
 
     const group = await ctx.group();
-    const targetId = target.participant?.id ?? target.identity.jid;
-    const who = `@${userPart(targetId)}`;
+    const tagged = await mentionOf(ctx.socket, target.participant ?? target.identity.pn ?? target.identity.lid ?? target.identity.jid);
+    const targetId = tagged.jid;
+    const who = tagged.tag;
     const logBase = {
         by: canonicalId(ctx.sender),
         byName: ctx.sender.name,
@@ -35,8 +37,8 @@ export async function handleThreshold(ctx: CommandContext, target: Target, count
     }
 
     if (settings.action === 'notify') {
-        const admins = group.admins.map((admin) => admin.id);
-        await ctx.reply(`${reached}\n📣 Admins: ${admins.map((id) => `@${userPart(id)}`).join(' ')}`, [targetId, ...admins]);
+        const admins = await mentionsOf(ctx.socket, group.admins);
+        await ctx.reply(`${reached}\n📣 Admins: ${admins.map((m) => m.tag).join(' ')}`, [targetId, ...jidsOf(admins)]);
         return;
     }
 

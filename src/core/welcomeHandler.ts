@@ -7,6 +7,7 @@ import type { GroupParticipant, WASocket } from '@whiskeysockets/baileys';
 import { getWelcomeSettings } from '../config/welcome.js';
 import { getGroupMetadata } from './groups.js';
 import { userPart } from './identity.js';
+import { jidsOf, mentionsOf } from './mentions.js';
 
 /**
  * Fills in {user} and {group}. Function replacers are used on purpose: with a plain
@@ -28,8 +29,9 @@ export async function sendWelcome(socket: WASocket, groupId: string, participant
     if (joined.length === 0) return;
 
     const metadata = await getGroupMetadata(socket, groupId);
-    const mentions = joined.map((p) => p.id);
-    const users = mentions.map((id) => `@${userPart(id) ?? id.split('@')[0]}`).join(', ');
+    const tagged = await mentionsOf(socket, joined);
+    const mentions = jidsOf(tagged);
+    const users = tagged.map((m) => m.tag).join(', ');
 
     await socket.sendMessage(groupId, {
         text: renderWelcomeMessage(settings.message, users, metadata.subject),
