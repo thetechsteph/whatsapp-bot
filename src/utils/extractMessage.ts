@@ -58,3 +58,27 @@ export function getQuotedText(message: WAMessage): string {
     const quoted = getQuotedMessage(message);
     return quoted ? extractMessageText(quoted) : '';
 }
+
+/**
+ * Who wrote the message that was replied to? (undefined when not a reply.)
+ * This still works when the quoted message itself was deleted, because WhatsApp
+ * keeps the author in the reply's context info.
+ */
+export function getQuotedAuthor(message: WAMessage): string | undefined {
+    return getContextInfo(message)?.participant ?? undefined;
+}
+
+/** The id of the message that was replied to (undefined when not a reply). */
+export function getQuotedMessageId(message: WAMessage): string | undefined {
+    return getContextInfo(message)?.stanzaId ?? undefined;
+}
+
+/** JIDs of everyone @mentioned in the message. */
+export function getMentionedJids(message: WAMessage): string[] {
+    return getContextInfo(message)?.mentionedJid ?? [];
+}
+
+/** True if the message is a reply to another message. */
+export function isReply(message: WAMessage): boolean {
+    return Boolean(getContextInfo(message)?.stanzaId);
+}

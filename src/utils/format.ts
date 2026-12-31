@@ -45,3 +45,17 @@ export function pick<T>(items: readonly T[]): T {
 
 /** Wait for a number of milliseconds. */
 export const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Unix milliseconds -> "14 Dec 2026, 15:02 UTC" (UTC so logs read the same everywhere). */
+export function formatDateTime(ms: number): string {
+    const text = new Date(ms).toLocaleString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'UTC',
+        hour12: false,
+    });
+    return `${text} UTC`;
+}

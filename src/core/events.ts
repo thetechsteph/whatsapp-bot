@@ -6,6 +6,7 @@ import type { WASocket } from "@whiskeysockets/baileys";
 
 import { handleMessages } from "./handler.js";
 import { invalidateGroup } from "./groups.js";
+import { inspectMessages, markDeletedMessages } from "./moderation/inspect.js";
 import { logger } from "../utils/logger.js";
 import { sendWelcome } from "./welcomeHandler.js";
 
@@ -16,6 +17,15 @@ export function registerEvents(socket: WASocket): void {
     handleMessages(socket, messages).catch((error: unknown) =>
       logger.error(`Unhandled: ${String(error)}`),
     );
+    // Moderation detection runs separately from commands (and only where an admin enabled it).
+    inspectMessages(socket, messages).catch((error: unknown) =>
+      logger.error(`Moderation failed: ${String(error)}`),
+    );
+  });
+
+  // A message was deleted: wipe any stored excerpt of it from the review queue.
+  socket.ev.on("messages.delete", (item) => {
+    if ("keys" in item) markDeletedMessages(item.keys);
   });
 
   // Group changed (name, settings, members): drop the cached copy.

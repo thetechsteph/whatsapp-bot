@@ -3,7 +3,7 @@
 > *A loyal companion for your WhatsApp experience.*
 > **Project 002** of my *100 Projects* journey.
 
-A modular WhatsApp bot written in **TypeScript** on top of [Baileys](https://github.com/WhiskeySockets/Baileys) (an unofficial WhatsApp Web library). It has 43 commands across general, group, utility, fun and owner categories, a self-generating menu, proper owner/admin permission checks, and **group status posting** (`.gcstatus`).
+A modular WhatsApp bot written in **TypeScript** on top of [Baileys](https://github.com/WhiskeySockets/Baileys) (an unofficial WhatsApp Web library). It has 49 commands across general, group, utility, fun and owner categories, a self-generating menu, proper owner/admin permission checks, and **group status posting** (`.gcstatus`), and a **warning and moderation system** with admin-reviewed spam/abuse flagging.
 
 
 ---
@@ -45,6 +45,12 @@ Default prefix is `.` (change with `.setprefix`). Commands marked 🛡️ need g
 | `.rules` | Shows this group's rules (anyone who may use the bot) |
 | `.setrules <text>` 🛡️ | Sets or updates this group's rules. Multi-line works; you can also reply to a message with `.setrules`. Max 2000 characters |
 | `.welcome` 🛡️ | Shows welcome settings. `on` / `off` / `set <message>` / `reset`. The message must contain `{user}` (the new member, mentioned) and may contain `{group}`. Max 1000 characters |
+| `.warn [reason]` 🛡️ | **Reply** to a member's message to warn them. Shows `Warnings: 2/5` and @mentions them. Admins, the owner, the bot and yourself cannot be warned; the same message cannot be warned twice |
+| `.warnings` (`.warns`) | Members see their own warnings. Admins can check anyone (reply or @mention) and see the full history |
+| `.resetwarnings` 🛡️ | Reset a member's warnings (reply or @mention). Recorded in the moderation log with who did it |
+| `.warnconfig` 🛡️ | Shows settings. `limit <1-20>` (default 5), `action <none\|notify\|kick>` (default `none`), `detection <on\|off>`, `alerts <on\|off>` |
+| `.modlogs [n]` 🛡️ | Recent moderation activity: who, to whom, what, why, when (UTC). Latest 200 entries per group are kept |
+| `.flags` 🛡️ | Messages the detector flagged for review. `.flags dismiss <number\|all>` clears them |
 | `.tagall [message]` 🛡️ (`.everyone`) | Mentions everyone in **one** message (60 s cooldown) |
 | `.hidetag <message>` 🛡️ (`.announce`) | Notifies everyone without showing names (60 s cooldown) |
 | `.group` | Lists group commands |
@@ -124,7 +130,7 @@ For a normal run: `npm run build && npm start`.
 |---|---|
 | `npm run dev` | Run with auto-restart (`tsx watch`) |
 | `npm run typecheck` | Strict TypeScript check (source + tests) |
-| `npm test` | 78 offline tests |
+| `npm test` | 153 offline tests |
 | `npm run build` | Compile to `dist/` |
 | `npm start` | Run the compiled bot |
 
@@ -180,6 +186,27 @@ TypeScript 7 (strict, ESM, NodeNext) · Node.js · [Baileys 7.2.4](https://githu
 - Welcome messages are sent when WhatsApp reports new members joining. The bot does not welcome itself, and joiners are mentioned. There is no goodbye feature.
 - `.rules` follows the bot's access mode: when the bot is **private**, only approved users can use it, so members who are not approved cannot read the rules either. Set the access mode to public (or approve the members) if everyone in a group should be able to use `.rules`.
 
+## Warnings and moderation
+
+**Warnings.** Admins warn by replying to a member's message. Warnings, settings and the moderation log are saved **per group** (`data/moderation.json`, `data/modlogs.json`), so they survive restarts. Warnings follow the person even if WhatsApp shows them as a phone number in one place and a LID in another.
+
+**At the limit nothing happens automatically unless an admin chose it.** The default action is `none` (the bot only announces that the limit was reached). `notify` tags the admins. `kick` removes the member, and is refused unless the bot is a group admin; it never removes admins, the owner or the bot, and the member's warnings are cleared afterwards. WhatsApp gives bots no way to mute or ban members, so those actions do not exist.
+
+**Detection (flags for admin review).** Off by default; an admin turns it on per group with `.warnconfig detection on`. For each message from a non-admin it scores several clues together; one clue is never enough:
+
+- *Spam:* flooding, the same text repeated, the same long text pasted by several members, mass mentions, link floods, character spam.
+- *Harassment / hate:* insulting words (stronger when aimed at someone, addressed to "you", or repeated against the same member), threats, and slurs. Words are matched as whole words after undoing disguises like `1d10t`, `i d i o t` and `idiiiot`, and "you are not stupid" is not flagged.
+
+A message that reaches a score of 3 is **flagged** and appears in `.flags`. Detection never warns, removes or messages anyone by itself. With `.warnconfig alerts on` the bot also posts one short, non-pinging notice (at most every 2 minutes) so admins know to look.
+
+**Privacy.** Ordinary messages are never stored. Recent activity is kept only in memory, as timestamps and short hashes, for a few minutes. A flagged message stores a 100-character excerpt, deleted after 7 days, when an admin dismisses the flag, or when the sender deletes the message. Admins, the owner and the bot's own messages are not inspected.
+
+**Custom words.** The built-in list is a small English starting point (the severe list is stored ROT13-encoded in the source). To add words, for example Pidgin, Yoruba or Hausa insults, create `data/moderation-terms.json` and restart:
+
+```json
+{ "mild": ["word1", "word2"], "severe": ["word3"] }
+```
+
 ## Known limitations
 
 - **Not live-tested.** Pairing, sending, stickers, group status and the third-party APIs (OpenWeather, LibreTranslate, is.gd) have not been exercised against the real services. WhatsApp pairing has had breakages across Baileys 7.x releases; if you see code 405 or pairing failures, check the Baileys issues.
@@ -190,6 +217,10 @@ TypeScript 7 (strict, ESM, NodeNext) · Node.js · [Baileys 7.2.4](https://githu
 - **Messages sent from the bot's own number are ignored.** The bot must run on its own number, not your personal one, otherwise it never sees your commands.
 - **State is in memory:** cooldowns and a pending broadcast are lost on restart.
 - **`.restart`/`.shutdown`:** the bot can only exit; a supervisor restarts it. With pm2, `.shutdown` also restarts it unless `stop_exit_codes: [0]` is set. With systemd use `Restart=on-failure` (restart exits with code 75, shutdown with 0).
+- **Detection is a set of guesses.** It will flag innocent messages (quotes, jokes, sarcasm) and miss others (other languages, coded or very subtle abuse). That is why it only flags for review and never acts. It does not understand images, voice notes or stickers.
+- Detection memory (recent activity) resets when the bot restarts.
+- `.warn` needs a reply; a warned member is notified by an @mention in the group, not a private message.
+- Because of the access gate, in private mode members who are not approved cannot use `.warnings` on themselves, although warnings and detection still apply to them.
 - No database, plugin hot-loading or AI features yet.
 
 ## Future improvements

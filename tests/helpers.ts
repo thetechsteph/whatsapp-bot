@@ -34,8 +34,27 @@ export function groupMetadata(overrides: Partial<GroupMetadata> = {}): GroupMeta
 }
 
 /** Builds a socket that records everything the bot sends. */
-export function makeSocket(meta: GroupMetadata = groupMetadata()) {
+export interface Kick {
+    groupId: string;
+    participants: string[];
+    action: string;
+}
+
+/** The bot's own ids as the fake socket reports them. */
+export const BOT_LID = '9990001@lid';
+export const BOT_PN = '2348999999999@s.whatsapp.net';
+
+/** Same group, but the bot is a member and (by default) an admin. */
+export function withBot(meta: GroupMetadata, admin = true): GroupMetadata {
+    return {
+        ...meta,
+        participants: [...meta.participants, { id: BOT_LID, lid: BOT_LID, phoneNumber: BOT_PN, admin: admin ? 'admin' : null }],
+    } as GroupMetadata;
+}
+
+export function makeSocket(meta: GroupMetadata = groupMetadata(), options: { kickStatus?: string } = {}) {
     const sent: Sent[] = [];
+    const kicks: Kick[] = [];
     const lidToPn = new Map([[OWNER_LID, OWNER_PN], [MEMBER_LID, MEMBER_PN], [ADMIN_LID, ADMIN_PN]]);
     const pnToLid = new Map([...lidToPn].map(([lid, pn]) => [pn, lid]));
 
@@ -48,6 +67,10 @@ export function makeSocket(meta: GroupMetadata = groupMetadata()) {
             },
         },
         groupMetadata: async () => meta,
+        groupParticipantsUpdate: async (groupId: string, participants: string[], action: string) => {
+            kicks.push({ groupId, participants, action });
+            return participants.map((jid) => ({ status: options.kickStatus ?? '200', jid, content: {} }));
+        },
         updateMediaMessage: async (m: WAMessage) => m,
         sendMessage: async (jid: string, content: Record<string, unknown>, options?: Record<string, unknown>) => {
             sent.push({ jid, content, options });
@@ -55,7 +78,7 @@ export function makeSocket(meta: GroupMetadata = groupMetadata()) {
         },
     } as unknown as WASocket;
 
-    return { socket, sent, texts: () => sent.map((s) => String(s.content['text'] ?? '')) };
+    return { socket, sent, kicks, texts: () => sent.map((s) => String(s.content['text'] ?? '')) };
 }
 
 interface MsgOptions {
@@ -69,12 +92,34 @@ interface MsgOptions {
     fromMe?: boolean;
     ageSeconds?: number;
     quoted?: Record<string, unknown>;
+    /** Author of the replied-to message (default: MEMBER_LID). */
+    quotedParticipant?: string;
+    quotedId?: string;
+    /** A reply whose original message was deleted: the author is known but the content is gone. */
+    quotedGone?: boolean;
+    /** People @mentioned in the message. */
+    mentions?: string[];
+    /** The sender's display name (default "Tester"). */
+    name?: string;
 }
 
 let counter = 0;
 export function msg(o: MsgOptions): WAMessage {
     const chat = o.inGroup ? GROUP : (o.from ?? MEMBER_PN);
-    const contextInfo = o.quoted ? { stanzaId: 'Q1', participant: MEMBER_LID, quotedMessage: o.quoted } : undefined;
+    const isReply = Boolean(o.quoted) || o.quotedGone === true;
+    const contextInfo =
+        isReply || o.mentions
+            ? {
+                  ...(isReply
+                      ? {
+                            stanzaId: o.quotedId ?? 'Q1',
+                            participant: o.quotedParticipant ?? MEMBER_LID,
+                            ...(o.quoted ? { quotedMessage: o.quoted } : {}),
+                        }
+                      : {}),
+                  ...(o.mentions ? { mentionedJid: o.mentions } : {}),
+              }
+            : undefined;
     return {
         key: {
             remoteJid: chat,
@@ -82,7 +127,7 @@ export function msg(o: MsgOptions): WAMessage {
             fromMe: o.fromMe ?? false,
             ...(o.inGroup ? { participant: o.participant, participantAlt: o.participantAlt } : { remoteJidAlt: o.fromAlt }),
         },
-        pushName: 'Tester',
+        pushName: o.name ?? 'Tester',
         messageTimestamp: Math.floor(Date.now() / 1000) - (o.ageSeconds ?? 0),
         message: contextInfo ? { extendedTextMessage: { text: o.text, contextInfo } } : { conversation: o.text },
     } as unknown as WAMessage;

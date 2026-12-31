@@ -75,3 +75,12 @@ export function findGroupOwner(metadata: GroupMetadata): GroupParticipant | unde
         metadata.participants.find((p) => p.admin === 'superadmin' || p.isSuperAdmin === true)
     );
 }
+
+/** Finds the group member who matches any of the given identity keys (PN or LID jids). */
+export function findParticipant(metadata: GroupMetadata, identityKeys: string[]): GroupParticipant | undefined {
+    const wanted = identityKeys.map(userPart).filter((u): u is string => Boolean(u));
+    return metadata.participants.find((p) => participantKeys(p).some((key) => wanted.includes(key)));
+}
+
+/** True when the participant is a group admin or superadmin. */
+export const isParticipantAdmin = (participant: GroupParticipant): boolean => isAdmin(participant);

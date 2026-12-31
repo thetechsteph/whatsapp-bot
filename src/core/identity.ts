@@ -17,15 +17,17 @@ import { logger } from '../utils/logger.js';
 export const userPart = (jid: string | null | undefined): string | undefined => (jid ? jidDecode(jid)?.user : undefined);
 
 
-export async function resolveSender(socket: WASocket, message: WAMessage): Promise<SenderIdentity> {
-    const chatId = message.key.remoteJid ?? '';
-    const inGroup = isJidGroup(chatId) === true;
-
-    // In a group the sender is "participant"; in a private chat it is the chat itself.
-    const primary = inGroup ? message.key.participant : message.key.remoteJid;
-    const alternate = inGroup ? message.key.participantAlt : message.key.remoteJidAlt;
-
-    const known = [primary, alternate].filter((jid): jid is string => Boolean(jid)).map((jid) => jidNormalizedUser(jid));
+/**
+ * Works out every identity we can find for a person, starting from one or two JIDs
+ * (for example a quoted message's author or an @mention). Fills in the missing
+ * PN/LID half from Baileys' lookup table.
+ */
+export async function resolveIdentity(
+    socket: WASocket,
+    jids: (string | null | undefined)[],
+    name = 'Unknown',
+): Promise<SenderIdentity> {
+    const known = jids.filter((jid): jid is string => Boolean(jid)).map((jid) => jidNormalizedUser(jid));
 
     let pn = known.find((jid) => isPnUser(jid));
     let lid = known.find((jid) => isLidUser(jid));
@@ -48,8 +50,19 @@ export async function resolveSender(socket: WASocket, message: WAMessage): Promi
         jid: known[0] ?? pn ?? lid ?? '',
         pn,
         lid,
-        name: message.pushName ?? 'Unknown',
+        name,
     };
+}
+
+export async function resolveSender(socket: WASocket, message: WAMessage): Promise<SenderIdentity> {
+    const chatId = message.key.remoteJid ?? '';
+    const inGroup = isJidGroup(chatId) === true;
+
+    // In a group the sender is "participant"; in a private chat it is the chat itself.
+    const primary = inGroup ? message.key.participant : message.key.remoteJid;
+    const alternate = inGroup ? message.key.participantAlt : message.key.remoteJidAlt;
+
+    return resolveIdentity(socket, [primary, alternate], message.pushName ?? 'Unknown');
 }
 
 //collects known identity for a sender
@@ -58,3 +71,6 @@ export function getIdentityKeys(sender: SenderIdentity): string[] {
     return [...new Set([sender.jid, sender.pn, sender.lid]
         .filter((jid): jid is string => Boolean(jid)))];
 }
+
+/** One stable id to store for a person: LID first (WhatsApp's newer id), then phone-number id. */
+export const canonicalId = (identity: SenderIdentity): string => identity.lid ?? identity.pn ?? identity.jid;
