@@ -33,6 +33,8 @@ export interface CommandContext {
     text: string;
     /** Reply to the message (quoted). Optionally mention people. */
     reply(text: string, mentions?: string[]): Promise<void>;
+    /** Reply with the text exactly as given (no royal frame). Used where the text must be repeated faithfully. */
+    replyPlain(text: string): Promise<void>;
     /** Send anything (image, sticker, ...) to the chat, quoting the message. */
     send(content: AnyMessageContent, options?: MiscMessageGenerationOptions): Promise<void>;
     /** Group details + admin checks. Only works in groups. */

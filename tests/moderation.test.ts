@@ -1,6 +1,7 @@
 import './setup.js';
 
 import assert from 'node:assert/strict';
+import { unframe } from '../src/personality/frame.js';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, it } from 'node:test';
@@ -53,7 +54,7 @@ describe('.warn', () => {
 
     it('warns the replied-to member, shows "Warnings: 1/5", and notifies them with a mention', async () => {
         const { sent } = await run(warn('.warn Spamming links', { quotedId: 'A1' }));
-        const text = String(sent[0]?.content['text']);
+        const text = unframe(String(sent[0]?.content['text']));
         assert.match(text, /@2348000000002 has been warned/);
         assert.match(text, /Reason: Spamming links/);
         assert.match(text, /Warnings: 1\/5/);
@@ -130,7 +131,7 @@ describe('.warnings', () => {
         await run(warn('.warn Rude', { quotedId: 'W1' }));
         const some = await run(msg({ text: '.warnings', ...asMember }));
         const text = some.texts()[0] ?? '';
-        assert.match(text, /You have \*1\/5\* warnings/);
+        assert.match(text, /You have 1\/5 warnings/);
         assert.match(text, /Rude/);
         assert.doesNotMatch(text, /Ada/, 'members do not see which admin warned them');
     });
@@ -143,11 +144,11 @@ describe('.warnings', () => {
     it('an admin sees another member\'s count and full history (reply or @mention)', async () => {
         await run(warn('.warn Spam', { quotedId: 'H1' }));
         const byReply = await run(msg({ text: '.warnings', quoted: { conversation: 'x' }, ...asAdmin }));
-        assert.match(byReply.texts()[0] ?? '', /\*1\/5\* warnings/);
+        assert.match(byReply.texts()[0] ?? '', /\*?1\/5\*? warnings/);
         assert.match(byReply.texts()[0] ?? '', /Spam \(by Ada\)/);
 
         const byMention = await run(msg({ text: '.warnings', mentions: [MEMBER_LID], ...asAdmin }));
-        assert.match(byMention.texts()[0] ?? '', /\*1\/5\* warnings/);
+        assert.match(byMention.texts()[0] ?? '', /\*?1\/5\*? warnings/);
     });
 
     it('works only in groups', async () => {

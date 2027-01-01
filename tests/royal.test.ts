@@ -42,16 +42,19 @@ describe('royal identity', () => {
 
 describe('.menu', () => {
     it('opens with the full name in gothic, the tagline, the oath and a royal closing', async () => {
-        const text = (await run(msg({ text: '.menu', ...asMember }))).texts()[0] ?? '';
-        assert.ok(text.startsWith(gothic("The Empress's Loyal Knight")), 'starts with the bot name');
-        assert.match(text, /_Royal service\. Absolute loyalty\._/);
+        const fake = await run(msg({ text: '.menu', ...asMember }));
+        const text = fake.texts()[0] ?? '';
+        const raw = String(fake.sent[0]?.content['text']);
+        assert.ok(raw.startsWith(gothic("The Empress's Loyal Knight")), 'starts with the bot name');
+        assert.equal(raw.split(gothic("The Empress's Loyal Knight")).length - 1, 1, 'the title appears once');
+        assert.match(text, /Royal service\. Absolute loyalty\./);
         assert.match(text, /A loyal knight sworn to serve the Empress of Thek and attend to the affairs of her kingdom\./);
         assert.ok(hasLine(text, 'closing', 'member', 'Tom'));
     });
 
     it('addresses the Empress as Your Majesty', async () => {
         const text = (await run(msg({ text: '.menu', ...asOwner }))).texts()[0] ?? '';
-        assert.match(text, /_At your service, Your Majesty\._/);
+        assert.match(text, /At your service, Your Majesty\./);
         assert.doesNotMatch((await run(msg({ text: '.menu', ...asMember }))).texts()[0] ?? '', /Your Majesty/);
     });
 
@@ -70,12 +73,12 @@ describe('.menu', () => {
         const text = (await run(msg({ text: '.menu group', ...asMember }))).texts()[0] ?? '';
         const groupCommands = getVisibleCommands(false).filter((c) => c.category === 'group');
         assert.ok(groupCommands.length > 10);
-        for (const command of groupCommands) assert.ok(text.includes(`\`.${command.name}\`  ${shortDescription(command.description)}`), command.name);
-        assert.doesNotMatch(text, /`\.ping`/, 'other categories are not mixed in');
+        for (const command of groupCommands) assert.ok(text.includes(`.${command.name}  ${shortDescription(command.description)}`), command.name);
+        assert.doesNotMatch(text, /\.ping/, 'other categories are not mixed in');
     });
 
     it('accepts a partial category name and rejects unknown ones, listing the real categories', async () => {
-        assert.match((await run(msg({ text: '.menu gen', ...asMember }))).texts()[0] ?? '', /`\.ping`/);
+        assert.match((await run(msg({ text: '.menu gen', ...asMember }))).texts()[0] ?? '', /\.ping/);
         const bad = (await run(msg({ text: '.menu kingdom', ...asMember }))).texts()[0] ?? '';
         assert.match(bad, /no category called "kingdom"\. Categories: general, group, utility, fun\./);
     });
@@ -83,7 +86,7 @@ describe('.menu', () => {
     it('keeps owner commands out of sight for non-owners, even by name', async () => {
         assert.match((await run(msg({ text: '.menu owner', ...asMember }))).texts()[0] ?? '', /no category called "owner"/);
         const owner = (await run(msg({ text: '.menu owner', ...asOwner }))).texts()[0] ?? '';
-        assert.match(owner, /`\.shutdown`/);
+        assert.match(owner, /\.shutdown/);
     });
 
     it('short descriptions are concise: one sentence, no brackets, never over 60 characters', () => {
@@ -99,9 +102,9 @@ describe('.menu', () => {
 describe('.help, .info and the royal touches', () => {
     it('.help introduces the knight with a clean layout', async () => {
         const text = (await run(msg({ text: '.help', ...asMember }))).texts()[0] ?? '';
-        assert.match(text, /^\*Royal guidance\*\n\n/);
-        assert.match(text, /`\.menu`/);
-        assert.match(text, /_Royal service\. Absolute loyalty\._/);
+        assert.match(text, /Royal guidance/);
+        assert.match(text, /\.menu/);
+        assert.match(text, /Royal service\. Absolute loyalty\./);
     });
 
     it('.info (and .about) sends the emblem with the royal description', async () => {

@@ -1,5 +1,6 @@
 import { endActiveEvent } from '../../config/events.js';
 import { formatDateTime } from '../../utils/format.js';
+import { frame } from '../../personality/frame.js';
 import type { Command } from '../types.js';
 import { renderScoreboard, requireActiveEvent } from './eventsShared.js';
 
@@ -17,7 +18,7 @@ export const endeventCommand: Command = {
 
         const { text, mentions } = await renderScoreboard(ctx, event, '*Event ended — final results*');
         await ctx.socket.sendMessage(ctx.chatId, {
-            text: `${text}\n\n${formatDateTime(event.endedAt ?? Date.now())}\nResults are saved. See ${ctx.prefix}eventhistory.`,
+            text: frame(`${text}\n\n${formatDateTime(event.endedAt ?? Date.now())}\nResults are saved. See ${ctx.prefix}eventhistory.`, { tagged: mentions.length > 0 }),
             ...(mentions.length ? { mentions } : {}),
         });
     },

@@ -1,6 +1,7 @@
 import './setup.js';
 
 import assert from 'node:assert/strict';
+import { unframe } from '../src/personality/frame.js';
 import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, it } from 'node:test';
@@ -117,7 +118,7 @@ describe('.correct and .wrong', () => {
     it('awards points, tags the participant by phone number, and shows their total', async () => {
         await run([start(), msg({ text: '.setpoints 5', ...asAdmin })]);
         const { sent } = await run(score('correct', 'A1'));
-        assert.match(String(sent[0]?.content['text']), /✅ @2348000000002: \+5 points\nFriday Quiz — total: \*5\*/);
+        assert.match(unframe(String(sent[0]?.content['text'])), /✅ @2348000000002: \+5 points\nFriday Quiz — total: 5/);
         assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_PN]);
         assert.equal(pointsOf(), 5);
     });
@@ -125,7 +126,7 @@ describe('.correct and .wrong', () => {
     it('deducts points for wrong answers, and scores can go below zero', async () => {
         await run([start(), score('wrong', 'A1'), score('wrong', 'A2')]);
         assert.equal(pointsOf(), -2);
-        assert.match((await run(score('wrong', 'A3'))).texts()[0] ?? '', /−?-?1 point\n.*total: \*-3\*/);
+        assert.match((await run(score('wrong', 'A3'))).texts()[0] ?? '', /−?-?1 point\n.*total: -3/);
     });
 
     it('will not score the same answer twice, in either direction', async () => {
@@ -182,7 +183,7 @@ describe('.mypoints', () => {
 
         await run([score('correct', 'A1'), score('wrong', 'A2'), score('correct', 'A3', { quotedParticipant: OWNER_LID })]);
         const text = (await run(msg({ text: '.mypoints', ...asMember }))).texts()[0] ?? '';
-        assert.match(text, /You have \*0\* points/);
+        assert.match(text, /You have 0 points/);
         assert.match(text, /Rank #2 of 2 participants/);
         assert.match(text, /1 correct · ❌ 1 wrong/);
     });
@@ -192,7 +193,7 @@ describe('.mypoints', () => {
         const denied = await run(msg({ text: '.mypoints', quoted: { conversation: 'x' }, quotedParticipant: OWNER_LID, ...asMember }));
         assert.match(denied.texts()[0] ?? '', /only check your own points/);
         const allowed = await run(msg({ text: '.mypoints', quoted: { conversation: 'x' }, ...asAdmin }));
-        assert.match(allowed.texts()[0] ?? '', /has \*1\* point/);
+        assert.match(allowed.texts()[0] ?? '', /has \*?1\*? point/);
     });
 });
 
@@ -208,10 +209,10 @@ describe('.updateleaderboard', () => {
         recordMessage(GROUP, [OWNER_LID], 'Boss', Date.now());
         await run([start(), msg({ text: '.setpoints 2', ...asAdmin }), score('correct', 'A1'), score('correct', 'A2'), score('correct', 'B1', { quotedParticipant: OWNER_LID })]);
         const { sent } = await run(msg({ text: '.updateleaderboard', ...asAdmin }));
-        const text = String(sent[0]?.content['text']);
+        const text = unframe(String(sent[0]?.content['text']));
         assert.match(text, /Event leaderboard/);
-        assert.match(text, /🥇 Tom — \*4\* pts \(2 ✅ 0 ❌\)/);
-        assert.match(text, /🥈 Boss — \*2\* pts/);
+        assert.match(text, /🥇 Tom — 4 pts \(2 ✅ 0 ❌\)/);
+        assert.match(text, /🥈 Boss — 2 pts/);
         assert.equal(sent[0]?.options, undefined, 'posted as an announcement, not as a quoted reply');
         assert.equal(sent[0]?.content['mentions'], undefined, 'known names are not tagged');
     });
@@ -228,7 +229,7 @@ describe('.endevent and frozen results', () => {
         recordMessage(GROUP, [MEMBER_LID], 'Tom', Date.now());
         await run([start(), score('correct', 'A1')]);
         const { texts } = await run(msg({ text: '.endevent', ...asAdmin }));
-        assert.match(texts()[0] ?? '', /Event ended — final results[\s\S]*🥇 Tom — \*1\* pts/);
+        assert.match(texts()[0] ?? '', /Event ended — final results[\s\S]*🥇 Tom — 1 pts/);
         assert.equal(getActiveEvent(GROUP), undefined);
         assert.equal(getHistory(GROUP)[0]?.status, 'ended');
         assert.equal(standings(getHistory(GROUP)[0]!)[0]?.points, 1);
@@ -260,7 +261,7 @@ describe('.eventhistory', () => {
     it('says so when there is nothing yet, and mentions a running event', async () => {
         assert.match((await run(msg({ text: '.eventhistory', ...asMember }))).texts()[0] ?? '', /No events have finished/);
         await run(start());
-        assert.match((await run(msg({ text: '.eventhistory', ...asMember }))).texts()[0] ?? '', /Currently running: \*Friday Quiz\*/);
+        assert.match((await run(msg({ text: '.eventhistory', ...asMember }))).texts()[0] ?? '', /Currently running: Friday Quiz/);
     });
 
     it('lists past events newest first with participants and winner, and shows the details of one', async () => {
@@ -268,11 +269,11 @@ describe('.eventhistory', () => {
         await run([start('Quiz One | a'), score('correct', 'A1'), msg({ text: '.endevent', ...asAdmin }), msg({ text: '.setevent Quiz Two | b', ...asAdmin }), msg({ text: '.endevent', ...asAdmin })]);
         const list = (await run(msg({ text: '.eventhistory', ...asMember }))).texts()[0] ?? '';
         assert.ok(list.indexOf('Quiz Two') < list.indexOf('Quiz One'), 'newest first');
-        assert.match(list, /\*#1\* Quiz One[\s\S]*1 participant · 🥇 Tom \(1 pts\)/);
-        assert.match(list, /\*#2\* Quiz Two[\s\S]*0 participants · no winner/);
+        assert.match(list, /#1 Quiz One[\s\S]*1 participant · 🥇 Tom \(1 pts\)/);
+        assert.match(list, /#2 Quiz Two[\s\S]*0 participants · no winner/);
 
         const detail = (await run(msg({ text: '.eventhistory 1', ...asMember }))).texts()[0] ?? '';
-        assert.match(detail, /Event #1 — final results[\s\S]*Quiz One[\s\S]*🥇 Tom — \*1\* pts/);
+        assert.match(detail, /Event #1 — final results[\s\S]*Quiz One[\s\S]*🥇 Tom — 1 pts/);
     });
 
     it('rejects unknown or running events and bad input', async () => {

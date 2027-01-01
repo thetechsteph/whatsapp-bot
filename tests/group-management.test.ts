@@ -1,6 +1,7 @@
 import './setup.js';
 
 import assert from 'node:assert/strict';
+import { unframe } from '../src/personality/frame.js';
 import { EventEmitter } from 'node:events';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -185,7 +186,7 @@ describe('welcome messages when members join', () => {
 
         assert.equal(sent.length, 1);
         assert.equal(sent[0]?.jid, GROUP);
-        assert.match(String(sent[0]?.content['text']), /Welcome @2348000000002 to \*Round Table\*/);
+        assert.match(unframe(String(sent[0]?.content['text'])), /Welcome @2348000000002 to \*Round Table\*/);
         assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_PN]);
         resetWelcomeSettings(GROUP);
     });
@@ -197,7 +198,7 @@ describe('welcome messages when members join', () => {
         const { socket, sent } = makeSocket();
         await sendWelcome(socket, GROUP, [joiner, { id: ADMIN_LID }]);
         assert.equal(sent.length, 1);
-        assert.match(String(sent[0]?.content['text']), /@2348000000002, @2348000000003/);
+        assert.match(unframe(String(sent[0]?.content['text'])), /@2348000000002, @2348000000003/);
         assert.equal((sent[0]?.content['mentions'] as string[]).length, 2);
         resetWelcomeSettings(GROUP);
     });
@@ -261,7 +262,7 @@ describe('.groupinfo and .admins', () => {
 
     it('shows name, description, member count, admins, creation date and owner', async () => {
         const { sent } = await run(msg({ text: '.groupinfo', ...asMember }));
-        const text = String(sent[0]?.content['text']);
+        const text = unframe(String(sent[0]?.content['text']));
         assert.match(text, /Round Table/);
         assert.match(text, /Description: Knights only/);
         assert.match(text, /Participants: 3/);
@@ -276,7 +277,7 @@ describe('.groupinfo and .admins', () => {
         delete meta.creation;
         meta.participants = meta.participants.map((p) => ({ ...p, admin: p.id === ADMIN_LID ? 'admin' : null }));
         const { sent } = await run(msg({ text: '.groupinfo', ...asMember }), meta);
-        const text = String(sent[0]?.content['text']);
+        const text = unframe(String(sent[0]?.content['text']));
         assert.doesNotMatch(text, /Created/);
         assert.doesNotMatch(text, /Unknown/);
         assert.doesNotMatch(text, /Owner/);
@@ -292,7 +293,7 @@ describe('.groupinfo and .admins', () => {
         const meta = groupMetadata();
         meta.participants = meta.participants.map((p) => (p.id === MEMBER_LID ? { ...p, admin: 'admin' as const } : p));
         const { sent } = await run(msg({ text: '.admins', ...asMember }), meta);
-        const text = String(sent[0]?.content['text']);
+        const text = unframe(String(sent[0]?.content['text']));
         assert.match(text, /Group admins \(2\)/);
         assert.ok(text.indexOf('Owner: @2348000000003') < text.indexOf('@2348000000002'), 'owner must come first');
         assert.deepEqual(sent[0]?.content['mentions'], [ADMIN_PN, MEMBER_PN]);

@@ -44,6 +44,11 @@ export const config = {
     notifyOwnerOnStart: flag('NOTIFY_OWNER_ON_START'),
     restartEnabled: flag('RESTART_ENABLED'),
     authDir: './auth',
+    // Login: "qr" (default) or "pairing" (needs PAIRING_NUMBER, the bot's own number).
+    authMethod: env('AUTH_METHOD'),
+    // Reply look: "royal" (gothic title + monospace body, default) or "plain".
+    replyStyle: env('REPLY_STYLE').toLowerCase() === 'plain' ? 'plain' : 'royal',
+    pairingNumber: env('PAIRING_NUMBER'),
     dataDir: env('DATA_DIR') || './data',
 
     // --- Optional integrations (commands hide themselves when unset) ---

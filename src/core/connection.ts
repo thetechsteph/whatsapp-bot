@@ -1,5 +1,5 @@
 /**
- * Owns the WhatsApp connection: login (QR), saving the session, and
+ * Owns the WhatsApp connection: login (QR or pairing code), saving the session, and
  * reconnecting after drops - without hammering WhatsApp when something is wrong.
  */
 import makeWASocket, {
@@ -18,6 +18,7 @@ import { logger } from '../utils/logger.js';
 import { baileysLogger } from './baileysLogger.js';
 import { registerEvents } from './events.js';
 import { isShuttingDown, onShutdown, shutdown } from './lifecycle.js';
+import { createLoginPresenter, parseAuthSettings } from './pairing.js';
 import { ownerJid } from './owner.js';
 
 /** Give up after this many failed reconnects in a row. */
@@ -26,6 +27,10 @@ const MAX_FAILED_ATTEMPTS = 10;
 let failedAttempts = 0;
 let current: WASocket | undefined;
 let hasShownQr = false;
+let authWarned = false;
+
+/** QR (default) or phone-number pairing code, from .env. */
+const authSettings = parseAuthSettings(config.authMethod, config.pairingNumber);
 
 onShutdown(() => {
     current?.end(undefined); // close the WhatsApp connection cleanly
@@ -57,14 +62,28 @@ export async function startConnection(): Promise<void> {
     });
     current = socket;
 
+    if (authSettings.warning && !authWarned) {
+        authWarned = true;
+        logger.warn(authSettings.warning);
+    }
+    // One presenter per connection: in pairing mode it asks for the code once, however many QR refreshes arrive.
+    const presentLogin = createLoginPresenter(authSettings, {
+        showQr: (qr) => {
+            logger.info('Scan this QR code: WhatsApp > Settings > Linked devices > Link a device');
+            qrcode.generate(qr, { small: true });
+        },
+        code: (formatted) => logger.success(`Pairing code: ${formatted}`),
+        info: (message) => logger.info(message),
+        error: (message) => logger.error(message),
+    });
+
     socket.ev.on('creds.update', saveCreds); // persist login whenever it changes
     registerEvents(socket);
 
     socket.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
         if (qr) {
             hasShownQr = true;
-            logger.info('Scan this QR code: WhatsApp > Settings > Linked devices > Link a device');
-            qrcode.generate(qr, { small: true });
+            void presentLogin(socket, qr);
         }
 
         if (connection === 'open') {

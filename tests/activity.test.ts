@@ -1,6 +1,7 @@
 import './setup.js';
 
 import assert from 'node:assert/strict';
+import { unframe } from '../src/personality/frame.js';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, it } from 'node:test';
@@ -183,7 +184,7 @@ describe('.leaderboard', () => {
     it('falls back to a phone-number tag only for a member whose name was never saved', async () => {
         recordMessage(GROUP, [MEMBER_LID], '', NOW);
         const { sent } = await run(msg({ text: '.leaderboard day', ...asMember }));
-        assert.match(String(sent[0]?.content['text']), /@2348000000002/);
+        assert.match(unframe(String(sent[0]?.content['text'])), /@2348000000002/);
         assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_PN]);
     });
 });
@@ -248,16 +249,16 @@ describe('.rank', () => {
     it('shows your own rank, count and share', async () => {
         seedGroup();
         const text = (await run(msg({ text: '.rank day', ...asMember }))).texts()[0] ?? '';
-        assert.match(text, /You are \*#2\* of 3 active members/);
+        assert.match(text, /You are #2 of 3 active members/);
         assert.match(text, /20 messages \(22% of the group's 90\)/);
     });
 
     it('works for another member by reply or @mention', async () => {
         seedGroup();
         const byReply = await run(msg({ text: '.rank day', quoted: { conversation: 'hi' }, quotedParticipant: ADMIN_LID, ...asMember }));
-        assert.match(byReply.texts()[0] ?? '', /Ada is \*#1\* of 3/);
+        assert.match(byReply.texts()[0] ?? '', /Ada is #1 of 3/);
         const byMention = await run(msg({ text: '.rank', mentions: [ADMIN_LID], ...asMember }));
-        assert.match(byMention.texts()[0] ?? '', /Ada is \*#1\*/);
+        assert.match(byMention.texts()[0] ?? '', /Ada is #1/);
         assert.equal(byReply.sent[0]?.content['mentions'], undefined, 'a known name is not tagged');
     });
 

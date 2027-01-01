@@ -1,6 +1,7 @@
 import './setup.js';
 
 import assert from 'node:assert/strict';
+import { unframe } from '../src/personality/frame.js';
 import { describe, it } from 'node:test';
 
 import type { WASocket } from '@whiskeysockets/baileys';
@@ -57,7 +58,7 @@ describe('tagging people by phone number', () => {
         resetCooldowns();
         const { sent, socket } = makeSocket();
         await handleMessages(socket, [msg({ text: '.admins', ...asAdmin })]);
-        const text = String(sent[0]?.content['text']);
+        const text = unframe(String(sent[0]?.content['text']));
         for (const jid of sent[0]?.content['mentions'] as string[]) assert.ok(text.includes(`@${jid.split('@')[0]}`), jid);
     });
 });

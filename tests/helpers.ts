@@ -1,6 +1,8 @@
 /** A fake WhatsApp socket + message builder so the whole pipeline can be tested offline. */
 import type { GroupMetadata, WAMessage, WASocket } from '@whiskeysockets/baileys';
 
+import { unframe } from '../src/personality/frame.js';
+
 export const OWNER_PN = '2348000000001@s.whatsapp.net';
 export const OWNER_LID = '7770001@lid';
 export const MEMBER_PN = '2348000000002@s.whatsapp.net';
@@ -78,7 +80,7 @@ export function makeSocket(meta: GroupMetadata = groupMetadata(), options: { kic
         },
     } as unknown as WASocket;
 
-    return { socket, sent, kicks, texts: () => sent.map((s) => String(s.content['text'] ?? '')) };
+    return { socket, sent, kicks, texts: () => sent.map((s) => unframe(String(s.content['text'] ?? ''))) };
 }
 
 interface MsgOptions {

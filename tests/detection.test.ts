@@ -1,6 +1,7 @@
 import './setup.js';
 
 import assert from 'node:assert/strict';
+import { unframe } from '../src/personality/frame.js';
 import { EventEmitter } from 'node:events';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -381,7 +382,7 @@ describe('.flags', () => {
     it('lists flags with number, priority, time, sender, reasons and excerpt, and admits it may be wrong', async () => {
         addFlag(GROUP, flagInput({ severity: 'high', signals: ['threatening language'], excerpt: 'I will find you' }));
         const text = (await runCmd(msg({ text: '.flags', ...asAdmin }))).texts()[0] ?? '';
-        assert.match(text, /\*#1\* · 🔴 high · \d+ \w{3} \d{4}/);
+        assert.match(text, /#1 · 🔴 high · \d+ \w{3} \d{4}/);
         assert.match(text, /From: Tom/);
         assert.match(text, /Why: threatening language/);
         assert.match(text, /“I will find you”/);
@@ -393,7 +394,7 @@ describe('.flags', () => {
         addFlag(GROUP, flagInput({ senderName: '', messageId: 'D1' }));
         markMessageDeleted(GROUP, 'D1');
         const { sent } = await runCmd(msg({ text: '.flags', ...asAdmin }));
-        const text = String(sent[0]?.content['text']);
+        const text = unframe(String(sent[0]?.content['text']));
         assert.match(text, /\(deleted by the sender\)/);
         assert.match(text, /From: @2348000000002/);
         assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_PN]);

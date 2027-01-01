@@ -13,6 +13,6 @@ export const echoCommand: Command = {
     async run(ctx) {
         if (ctx.text.length > MAX_LENGTH) throw new CommandError(`That is too long (max ${MAX_LENGTH} characters).`);
         // No "mentions" are passed on purpose, so echo can never ping anyone.
-        await ctx.reply(ctx.text);
+        await ctx.replyPlain(ctx.text);
     },
 };

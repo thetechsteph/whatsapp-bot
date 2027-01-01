@@ -36,8 +36,8 @@ describe('private chat commands', () => {
         assert.match(texts()[0] ?? '', /Pong/);
     });
     it('supports aliases (.commands -> menu)', async () => {
-        const { texts } = await run(msg({ text: '.commands' }));
-        assert.match(texts()[0] ?? '', new RegExp(gothic('Loyal Knight')));
+        const { sent } = await run(msg({ text: '.commands' }));
+        assert.match(String(sent[0]?.content['text']), new RegExp(gothic('Loyal Knight')));
     });
     it('is case-insensitive', async () => {
         const { texts } = await run(msg({ text: '.PING' }));
@@ -79,7 +79,7 @@ describe('private chat commands', () => {
         assert.equal((await run(msg({ text: 'ping' }))).sent.length, 0);
     });
     it('.calc works and rejects bad input safely', async () => {
-        assert.match((await run(msg({ text: '.calc 2 + 3 * 4' }))).texts()[0] ?? '', /= \*14\*/);
+        assert.match((await run(msg({ text: '.calc 2 + 3 * 4' }))).texts()[0] ?? '', /= 14/);
         assert.match((await run(msg({ text: '.calc 1/0' }))).texts()[0] ?? '', /divide by zero/);
         assert.match((await run(msg({ text: '.calc process.exit()' }))).texts()[0] ?? '', /Only numbers/);
     });

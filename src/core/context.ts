@@ -5,6 +5,7 @@
 import type { WAMessage, WASocket } from '@whiskeysockets/baileys';
 
 import type { CommandContext } from '../commands/types.js';
+import { frame } from '../personality/frame.js';
 import { loadGroupContext } from './groups.js';
 import type { GroupContext } from './groups.js';
 import { resolveSender } from './identity.js';
@@ -40,7 +41,11 @@ export async function buildContext(
         ...parsed,
 
         async reply(text, mentions) {
-            await socket.sendMessage(chatId, { text, ...(mentions ? { mentions } : {}) }, { quoted: message });
+            const framed = frame(text, { tagged: Boolean(mentions?.length) });
+            await socket.sendMessage(chatId, { text: framed, ...(mentions ? { mentions } : {}) }, { quoted: message });
+        },
+        async replyPlain(text) {
+            await socket.sendMessage(chatId, { text }, { quoted: message });
         },
         async send(content, options) {
             await socket.sendMessage(chatId, content, { quoted: message, ...options });

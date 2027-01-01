@@ -138,6 +138,7 @@ For a normal run: `npm run build && npm start`.
 
 1. Run the bot. A QR code prints in the terminal.
 2. On the bot's phone: **WhatsApp → Settings → Linked devices → Link a device**, then scan.
+   **Prefer a code over a QR?** Set `AUTH_METHOD=pairing` and `PAIRING_NUMBER=<the bot's own number, digits with country code>` in `.env`. The log then prints a code like `ABCD-EFGH` (requested once per connection) instead of a QR: on the bot's phone go to **Linked devices → Link a device → Link with phone number instead** and enter it. `PAIRING_NUMBER` is the bot's number, not `OWNER_NUMBER`. If the settings are wrong or WhatsApp refuses the code, the QR is shown automatically.
 3. A reconnect right after scanning is normal. Wait for `… is online as …`.
 4. The session is saved in `auth/` so you only scan once. **`auth/` is a login to the account: keep it private and out of Git.** To start over, stop the bot and delete `auth/`.
 
@@ -147,7 +148,7 @@ For a normal run: `npm run build && npm start`.
 |---|---|
 | `npm run dev` | Run with auto-restart (`tsx watch`) |
 | `npm run typecheck` | Strict TypeScript check (source + tests) |
-| `npm test` | 265 offline tests |
+| `npm test` | 282 offline tests |
 | `npm run build` | Compile to `dist/` |
 | `npm start` | Run the compiled bot |
 
@@ -241,7 +242,8 @@ The knight is sworn to **the Empress of Thek**, who is whoever `OWNER_NUMBER` id
 - **Greetings:** `hello`, `hello everyone`, `hi`, `hii`, `hey`, `heyy` (stretched spellings too), only at the **start** of a short message (6 words or fewer) and only as a whole word, so "history" or "oh hello" do nothing. Cooldowns: once per person every 10 minutes and once per group every minute. People the bot would refuse commands from get no reply.
 - **Identity and menu:** `.menu` opens with the bot's name in gothic lettering, the tagline "Royal service. Absolute loyalty.", and its oath. It lists every category's commands in rows, and `.menu <category>` gives short descriptions. Both are generated from the real command list, so they never show a command that does not exist or is unavailable.
 - **Emblem:** a golden sword raised before a shield on deep navy (`assets/emblem.svg`, rendered to PNG with the existing `sharp` library). It is attached to `.info`, and the owner can set it as the bot's profile picture with `.setemblem`.
-- **Style rules:** gothic lettering only for the bot's name and category headings; WhatsApp *bold*, _italic_ and `monospace` through the helpers in `src/personality/format.ts`; emoji kept to a small functional set (✅ ❌ for outcomes, medals for ranks, 🔴 🟠 for flag severity, ⚠ for warnings).
+- **Reply frame:** every reply carries the bot's name in gothic lettering as its title, with the body in a monospace block. Lines that contain an @tag are kept outside the block so tags still display and notify, and WhatsApp `*bold*`/`_italic_` markers are removed inside the block (they would show as raw symbols). `.echo` repeats your text exactly, unframed. Set `REPLY_STYLE=plain` in `.env` to switch the frame off. The frame lives in `src/personality/frame.ts`.
+- **Style rules:** gothic lettering for the bot's name and category headings; WhatsApp *bold*, _italic_ and `monospace` through the helpers in `src/personality/format.ts`; emoji kept to a small functional set (✅ ❌ for outcomes, medals for ranks, 🔴 🟠 for flag severity, ⚠ for warnings).
 - **Changing the voice:** every line lives in `src/personality/lines.ts`, grouped by situation and audience. Edit or add lines there; no other file needs to change. Tests check that every situation has lines for every audience, that no line repeats back to back, and that no line contains insults or emoji.
 
 ## Activity tracking
@@ -278,6 +280,7 @@ Commands that tag people (`.tagall`, `.hidetag`, `.admins`, `.warn`, welcome mes
 - Detection memory (recent activity) resets when the bot restarts.
 - `.warn` needs a reply; a warned member is notified by an @mention in the group, not a private message.
 - Because of the access gate, in private mode members who are not approved cannot use `.warnings` on themselves, although warnings and detection still apply to them.
+- Replies inside a monospace block cannot use bold or italic, and WhatsApp may show the gothic title poorly on very old phones or to screen readers. Only messages sent through the reply layer are framed: image captions, relayed `.hidetag` text, welcome messages and the flag notice stay as they are.
 - The knight's replies are canned lines chosen at random (no AI), so the humour has a limited range, and the gothic headings use Unicode letters that screen readers may read poorly.
 - A mistaken `.correct`/`.wrong` cannot be undone (there is no `.undo`); the answer cannot be re-scored.
 - Activity statistics cover only the time since the bot started tracking a group; month and week views are rolling windows, not calendar weeks or months.
