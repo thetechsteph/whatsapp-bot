@@ -1,0 +1,12 @@
+node_modules/
+dist/
+
+# Secrets and WhatsApp session - NEVER commit these
+.env
+auth/
+
+# Runtime data (saved settings)
+data/
+
+*.log
+.DS_Store
