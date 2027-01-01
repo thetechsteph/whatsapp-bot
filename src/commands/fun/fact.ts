@@ -18,6 +18,6 @@ export const factCommand: Command = {
     description: 'Share a random fun fact.',
     category: 'fun',
     async run(ctx) {
-        await ctx.reply(`🧠 Did you know? ${pick(FACTS)}`);
+        await ctx.reply(`Did you know? ${pick(FACTS)}`);
     },
 };

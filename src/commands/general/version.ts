@@ -6,6 +6,6 @@ export const versionCommand: Command = {
     description: 'Show the current version.',
     category: 'general',
     async run(ctx) {
-        await ctx.reply(`📦 ${config.shortName} v${config.version}`);
+        await ctx.reply(`${config.shortName} v${config.version}`);
     },
 };

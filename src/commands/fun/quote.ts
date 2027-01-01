@@ -18,6 +18,6 @@ export const quoteCommand: Command = {
     description: 'Share an inspiring saying.',
     category: 'fun',
     async run(ctx) {
-        await ctx.reply(`💬 “${pick(QUOTES)}”`);
+        await ctx.reply(`“${pick(QUOTES)}”`);
     },
 };

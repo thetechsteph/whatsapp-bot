@@ -22,11 +22,11 @@ export const translateCommand: Command = {
     isAvailable: () => Boolean(config.translateUrl),
     async run(ctx) {
         const target = (ctx.args[0] as string).toLowerCase();
-        if (!/^[a-z]{2,3}(-[a-z]{2,4})?$/.test(target)) throw new CommandError('🌍 Use a language code such as es, fr, de, ar, ja.');
+        if (!/^[a-z]{2,3}(-[a-z]{2,4})?$/.test(target)) throw new CommandError('Use a language code such as es, fr, de, ar, ja.');
 
         const text = ctx.args.slice(1).join(' ') || getQuotedText(ctx.message);
-        if (!text) throw new CommandError(`🌍 Add some text, or reply to a message.\nExample: ${ctx.prefix}translate es Good morning`);
-        if (text.length > 1000) throw new CommandError('🌍 That text is too long (max 1000 characters).');
+        if (!text) throw new CommandError(`Add some text, or reply to a message.\nExample: ${ctx.prefix}translate es Good morning`);
+        if (text.length > 1000) throw new CommandError('That text is too long (max 1000 characters).');
 
         const { status, data } = await fetchJson<TranslateResponse>(`${config.translateUrl}/translate`, {
             method: 'POST',
@@ -34,7 +34,7 @@ export const translateCommand: Command = {
             body: JSON.stringify({ q: text, source: 'auto', target, format: 'text', ...(config.translateKey ? { api_key: config.translateKey } : {}) }),
         });
 
-        if (status !== 200 || !data?.translatedText) throw new CommandError(`🌍 Translation failed${data?.error ? `: ${data.error}` : '.'}`);
-        await ctx.reply(`🌍 *${target.toUpperCase()}*\n${data.translatedText}`);
+        if (status !== 200 || !data?.translatedText) throw new CommandError(`Translation failed${data?.error ? `: ${data.error}` : '.'}`);
+        await ctx.reply(`*${target.toUpperCase()}*\n${data.translatedText}`);
     },
 };

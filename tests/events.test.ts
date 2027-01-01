@@ -117,7 +117,7 @@ describe('.correct and .wrong', () => {
     it('awards points, tags the participant by phone number, and shows their total', async () => {
         await run([start(), msg({ text: '.setpoints 5', ...asAdmin })]);
         const { sent } = await run(score('correct', 'A1'));
-        assert.match(String(sent[0]?.content['text']), /✅ @2348000000002: \+5 points\n🎯 Friday Quiz — total: \*5\*/);
+        assert.match(String(sent[0]?.content['text']), /✅ @2348000000002: \+5 points\nFriday Quiz — total: \*5\*/);
         assert.deepEqual(sent[0]?.content['mentions'], [MEMBER_PN]);
         assert.equal(pointsOf(), 5);
     });

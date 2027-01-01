@@ -14,6 +14,7 @@ export const warningsCommand: Command = {
     name: 'warnings',
     description: 'Check warnings. Members see their own; admins can check anyone.',
     category: 'group',
+    tone: 'neutral',
     aliases: ['warns'],
     usage: '[reply to or @mention a member]',
     examples: ['{p}warnings', 'Reply to a member with {p}warnings (admins)'],
@@ -30,7 +31,7 @@ export const warningsCommand: Command = {
 
         if (asksAboutSomeone) {
             const target = await resolveTarget(ctx, { allowMention: true, usage: '' });
-            if (!target.isSelf && !privileged) throw new CommandError('🔒 You can only check your own warnings. Admins can check other members.');
+            if (!target.isSelf && !privileged) throw new CommandError('You can only check your own warnings. Admins can check other members.');
             identity = target.identity;
             isSelf = target.isSelf;
         }

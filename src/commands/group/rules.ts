@@ -15,11 +15,11 @@ export const rulesCommand: Command = {
         if (!rules) {
             // Only tell people who can fix it how to fix it.
             const hint = senderIsAdmin || ctx.isOwner ? ` Set them with ${ctx.prefix}setrules <text>.` : '';
-            await ctx.reply(`📜 No rules have been set for this group yet.${hint}`);
+            await ctx.reply(`No rules have been set for this group yet.${hint}`);
             return;
         }
 
         const updated = rules.updatedAt ? `\n\n_Last updated: ${formatDate(Math.floor(rules.updatedAt / 1000))}_` : '';
-        await ctx.reply(`📜 *Rules of ${metadata.subject}*\n\n${rules.text}${updated}`);
+        await ctx.reply(`*Rules of ${metadata.subject}*\n\n${rules.text}${updated}`);
     },
 };

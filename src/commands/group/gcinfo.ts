@@ -17,24 +17,24 @@ export const gcinfoCommand: Command = {
         const yesNo = (value: boolean | undefined): string => (value ? 'Yes' : 'No');
 
         const lines = [
-            `👥 *${metadata.subject}*`,
+            `*${metadata.subject}*`,
             '',
-            `📝 Description: ${metadata.desc?.trim() || 'None'}`,
-            `👤 Participants: ${metadata.participants.length}`,
-            `🛡️ Admins: ${admins.length} (${ctx.prefix}admins to list them)`,
+            `Description: ${metadata.desc?.trim() || 'None'}`,
+            `Participants: ${metadata.participants.length}`,
+            `Admins: ${admins.length} (${ctx.prefix}admins to list them)`,
             // Only shown when WhatsApp provides them (never "Unknown").
-            ...(ownerTag ? [`👑 Owner: ${ownerTag.tag}`] : []),
-            ...(metadata.creation ? [`📅 Created: ${formatDate(metadata.creation)}`] : []),
+            ...(ownerTag ? [`Owner: ${ownerTag.tag}`] : []),
+            ...(metadata.creation ? [`Created: ${formatDate(metadata.creation)}`] : []),
             '',
-            `🔒 Only admins can send messages: ${yesNo(metadata.announce)}`,
-            `🔒 Only admins can edit group info: ${yesNo(metadata.restrict)}`,
-            `➕ Members can add participants: ${yesNo(metadata.memberAddMode)}`,
-            `📨 Join approval required: ${yesNo(metadata.joinApprovalMode)}`,
+            `Only admins can send messages: ${yesNo(metadata.announce)}`,
+            `Only admins can edit group info: ${yesNo(metadata.restrict)}`,
+            `Members can add participants: ${yesNo(metadata.memberAddMode)}`,
+            `Join approval required: ${yesNo(metadata.joinApprovalMode)}`,
         ];
 
-        if (metadata.ephemeralDuration) lines.push(`⏳ Disappearing messages: ${metadata.ephemeralDuration / 86400} day(s)`);
-        if (metadata.linkedParent) lines.push('🏰 Part of a community: Yes');
-        if (metadata.isCommunityAnnounce) lines.push('📣 This is a community announcement group');
+        if (metadata.ephemeralDuration) lines.push(`Disappearing messages: ${metadata.ephemeralDuration / 86400} day(s)`);
+        if (metadata.linkedParent) lines.push('Part of a community: Yes');
+        if (metadata.isCommunityAnnounce) lines.push('This is a community announcement group');
 
         await ctx.reply(lines.join('\n'), ownerTag ? [ownerTag.jid] : undefined);
     },

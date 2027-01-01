@@ -28,10 +28,10 @@ export const seteventCommand: Command = {
 
         await ctx.reply(
             [
-                `🎉 *Event started: ${event.name}*`,
+                `*Event started: ${event.name}*`,
                 ...(event.description ? [event.description] : []),
                 '',
-                `🎯 Points per answer: ${event.points} (change with ${ctx.prefix}setpoints <number>)`,
+                `Points per answer: ${event.points} (change with ${ctx.prefix}setpoints <number>)`,
                 `Admins score answers by replying with ${ctx.prefix}correct or ${ctx.prefix}wrong.`,
             ].join('\n'),
         );

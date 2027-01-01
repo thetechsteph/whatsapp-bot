@@ -9,19 +9,20 @@ const DEFAULT_ENTRIES = 10;
 const MAX_ENTRIES = 25;
 
 const ACTION_LABEL: Record<ModAction, string> = {
-    warn: '⚠️ Warn',
-    reset: '♻️ Reset warnings',
-    config: '⚙️ Settings',
-    threshold: '🚨 Limit reached',
-    kick: '🚪 Removed',
-    kick_failed: '❗ Removal failed',
-    flag_dismiss: '🔎 Flag dismissed',
+    warn: 'Warn',
+    reset: 'Reset warnings',
+    config: 'Settings',
+    threshold: 'Limit reached',
+    kick: 'Removed',
+    kick_failed: 'Removal failed',
+    flag_dismiss: 'Flag dismissed',
 };
 
 export const modlogsCommand: Command = {
     name: 'modlogs',
     description: 'Show recent moderation activity. Admins only.',
     category: 'group',
+    tone: 'neutral',
     aliases: ['modlog'],
     usage: `[how many, up to ${MAX_ENTRIES}]`,
     examples: ['{p}modlogs', '{p}modlogs 20'],
@@ -38,7 +39,7 @@ export const modlogsCommand: Command = {
 
         const entries = getLogs(ctx.chatId, count);
         if (entries.length === 0) {
-            await ctx.reply('📋 No moderation activity has been recorded for this group yet.');
+            await ctx.reply('No moderation activity has been recorded for this group yet.');
             return;
         }
 
@@ -60,6 +61,6 @@ export const modlogsCommand: Command = {
             return `${ACTION_LABEL[e.action]} · ${formatDateTime(e.at)}\n   ${people}${extra ? `\n   ${extra}` : ''}`;
         });
 
-        await ctx.reply(`📋 *Moderation log (latest ${entries.length})*\n\n${lines.join('\n\n')}`, mentions.length ? mentions : undefined);
+        await ctx.reply(`*Moderation log (latest ${entries.length})*\n\n${lines.join('\n\n')}`, mentions.length ? mentions : undefined);
     },
 };

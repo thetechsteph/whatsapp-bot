@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import { getAllCommands, getVisibleCommands } from '../src/commands/index.js';
 import { pingCommand } from '../src/commands/general/ping.js';
 import { invalidateGroup } from '../src/core/groups.js';
+import { gothic } from '../src/personality/format.js';
 import { handleMessages, parseCommand, resetCooldowns } from '../src/core/handler.js';
 import { ADMIN_LID, GROUP, ADMIN_PN, MEMBER_LID, MEMBER_PN, OWNER_LID, OWNER_PN, groupMetadata, makeSocket, msg } from './helpers.js';
 
@@ -36,7 +37,7 @@ describe('private chat commands', () => {
     });
     it('supports aliases (.commands -> menu)', async () => {
         const { texts } = await run(msg({ text: '.commands' }));
-        assert.match(texts()[0] ?? '', /LOYAL KNIGHT/);
+        assert.match(texts()[0] ?? '', new RegExp(gothic('Loyal Knight')));
     });
     it('is case-insensitive', async () => {
         const { texts } = await run(msg({ text: '.PING' }));
@@ -232,19 +233,19 @@ describe('menu and registry', () => {
     });
     it('menu is generated from the registry for a normal user', async () => {
         const text = (await run(msg({ text: '.menu' }))).texts()[0] ?? '';
-        for (const command of getVisibleCommands(false)) assert.ok(text.includes(`│ .${command.name}\n`), `missing .${command.name}`);
-        assert.match(text, /╭── GENERAL/);
-        assert.match(text, /╭── GROUP/);
-        assert.doesNotMatch(text, /╭── OWNER/);
+        for (const command of getVisibleCommands(false)) assert.match(text, new RegExp(`\\.${command.name}(?![\\w])`), `missing .${command.name}`);
+        assert.match(text, new RegExp(gothic('General')));
+        assert.match(text, new RegExp(gothic('Group')));
+        assert.doesNotMatch(text, new RegExp(gothic('Owner')));
     });
     it('menu hides commands that need missing configuration', async () => {
         const text = (await run(msg({ text: '.menu' }))).texts()[0] ?? '';
-        for (const hidden of ['weather', 'translate', 'shortlink', 'restart', 'broadcast']) assert.doesNotMatch(text, new RegExp(`\\.${hidden}\\n`));
+        for (const hidden of ['weather', 'translate', 'shortlink', 'restart', 'broadcast']) assert.doesNotMatch(text, new RegExp(`\\.${hidden}(?![\\w])`));
         assert.match((await run(msg({ text: '.weather Lagos' }))).texts()[0] ?? '', /Unknown command/);
     });
     it('menu shows the owner section to the owner', async () => {
         const text = (await run(msg({ text: '.menu', from: OWNER_PN }))).texts()[0] ?? '';
-        assert.match(text, /╭── OWNER/);
+        assert.match(text, new RegExp(gothic('Owner')));
         assert.match(text, /\.setprefix/);
         assert.match(text, /\.shutdown/);
     });

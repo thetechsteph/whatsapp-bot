@@ -17,8 +17,8 @@ export const stickerCommand: Command = {
             const hasVideo = findMedia(ctx.message, ['video']);
             throw new CommandError(
                 hasVideo
-                    ? '🎞️ Animated stickers are not supported yet. Please use an image.'
-                    : `🖼️ Send an image with the caption ${ctx.prefix}sticker, or reply to an image with it.`,
+                    ? 'Animated stickers are not supported yet. Please use an image.'
+                    : `Send an image with the caption ${ctx.prefix}sticker, or reply to an image with it.`,
             );
         }
 

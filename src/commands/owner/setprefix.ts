@@ -15,7 +15,7 @@ export const setprefixCommand: Command = {
         try {
             setPrefix(next);
         } catch (error) {
-            throw new CommandError(`🔣 ${error instanceof Error ? error.message : 'Invalid prefix.'}`);
+            throw new CommandError(`${error instanceof Error ? error.message : 'Invalid prefix.'}`);
         }
         await ctx.reply(`✅ The prefix is now "${next}". Use ${next}menu from now on.`);
     },

@@ -12,7 +12,7 @@ export const runtimeCommand: Command = {
         const memory = process.memoryUsage();
         await ctx.reply(
             [
-                '⚙️ *Runtime*',
+                '*Runtime*',
                 `Node.js: ${process.version}`,
                 `Platform: ${os.platform()} ${os.arch()}`,
                 `Memory: ${formatBytes(memory.rss)} (heap ${formatBytes(memory.heapUsed)})`,

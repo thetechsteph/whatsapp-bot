@@ -34,7 +34,7 @@ export const rankCommand: Command = {
         const tagged = !isSelf && !entry?.name ? await mentionOf(ctx.socket, identity.pn ?? identity.lid ?? identity.jid) : undefined;
         const who = isSelf ? 'You' : entry?.name || tagged?.tag || 'That member';
         const mentions = tagged ? [tagged.jid] : undefined;
-        const title = `🏅 *Rank · ${periodLabel(ranking.period)}*`;
+        const title = `*Rank · ${periodLabel(ranking.period)}*`;
 
         if (!entry) {
             await ctx.reply(`${title}\n\n${who} ${isSelf ? 'have' : 'has'} not sent any messages in this period.${trackingNote(ranking)}`, mentions);
@@ -42,7 +42,7 @@ export const rankCommand: Command = {
         }
 
         await ctx.reply(
-            `${title}\n\n${medal(entry.rank)} ${who} ${isSelf ? 'are' : 'is'} *#${entry.rank}* of ${plural(ranking.entries.length, 'active member')}\n💬 ${plural(entry.count, 'message')} (${share(entry.count, ranking.total)} of the group's ${ranking.total})${trackingNote(ranking)}`,
+            `${title}\n\n${medal(entry.rank)} ${who} ${isSelf ? 'are' : 'is'} *#${entry.rank}* of ${plural(ranking.entries.length, 'active member')}\n${plural(entry.count, 'message')} (${share(entry.count, ranking.total)} of the group's ${ranking.total})${trackingNote(ranking)}`,
             mentions,
         );
     },

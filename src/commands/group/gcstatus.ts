@@ -45,7 +45,7 @@ export const gcstatusCommand: Command = {
         // A community's top-level group cannot receive posts; its groups can.
         if (metadata.isCommunity) {
             throw new CommandError(
-                '🏰 This is the community itself. Use this command inside one of its groups or the announcement group.',
+                'This is the community itself. Use this command inside one of its groups or the announcement group.',
             );
         }
 

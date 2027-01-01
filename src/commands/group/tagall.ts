@@ -16,7 +16,7 @@ export const tagallCommand: Command = {
 
         const tagged = await mentionsOf(ctx.socket, members);
         const lines = tagged.map((m) => `• ${m.tag}`);
-        const header = ctx.text ? `📣 ${ctx.text}` : '📣 Attention, everyone!';
+        const header = ctx.text ? `${ctx.text}` : 'Attention, everyone!';
 
         // One single message mentioning everybody (never one message per member).
         await ctx.reply(`${header}\n\n${lines.join('\n')}`, jidsOf(tagged));

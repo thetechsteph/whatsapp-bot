@@ -10,7 +10,7 @@ export const updateleaderboardCommand: Command = {
     cooldownSeconds: 10,
     async run(ctx) {
         const event = requireActiveEvent(ctx);
-        const { text, mentions } = await renderScoreboard(ctx, event, '🏆 *Event leaderboard*');
+        const { text, mentions } = await renderScoreboard(ctx, event, '*Event leaderboard*');
         // Sent as a normal group message (not a reply), because it is an announcement.
         await ctx.socket.sendMessage(ctx.chatId, { text, ...(mentions.length ? { mentions } : {}) });
     },

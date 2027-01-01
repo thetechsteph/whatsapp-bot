@@ -19,7 +19,7 @@ export const mypointsCommand: Command = {
     async run(ctx) {
         const event = getActiveEvent(ctx.chatId);
         if (!event) {
-            await ctx.reply(`🎯 There is no active event right now. See past results with ${ctx.prefix}eventhistory.`);
+            await ctx.reply(`There is no active event right now. See past results with ${ctx.prefix}eventhistory.`);
             return;
         }
 
@@ -29,7 +29,7 @@ export const mypointsCommand: Command = {
 
         if (getQuotedAuthor(ctx.message) || getMentionedJids(ctx.message).length > 0) {
             const target = await resolveTarget(ctx, { allowMention: true, usage: '' });
-            if (!target.isSelf && !senderIsAdmin && !ctx.isOwner) throw new CommandError('🔒 You can only check your own points. Admins can check other members.');
+            if (!target.isSelf && !senderIsAdmin && !ctx.isOwner) throw new CommandError('You can only check your own points. Admins can check other members.');
             identity = target.identity;
             isSelf = target.isSelf;
         }
@@ -43,11 +43,11 @@ export const mypointsCommand: Command = {
         const mentions = tagged ? [tagged.jid] : undefined;
 
         if (!mine) {
-            await ctx.reply(`🎯 *${event.name}*\n\n${who} no points yet.`, mentions);
+            await ctx.reply(`*${event.name}*\n\n${who} no points yet.`, mentions);
             return;
         }
         await ctx.reply(
-            `🎯 *${event.name}*\n\n${who} *${mine.points}* point${Math.abs(mine.points) === 1 ? '' : 's'}\n${medal(mine.rank)} Rank #${mine.rank} of ${plural(board.length, 'participant')}\n✅ ${mine.correct} correct · ❌ ${mine.wrong} wrong`,
+            `*${event.name}*\n\n${who} *${mine.points}* point${Math.abs(mine.points) === 1 ? '' : 's'}\n${medal(mine.rank)} Rank #${mine.rank} of ${plural(board.length, 'participant')}\n✅ ${mine.correct} correct · ❌ ${mine.wrong} wrong`,
             mentions,
         );
     },

@@ -12,11 +12,11 @@ export const toimgCommand: Command = {
     cooldownSeconds: 5,
     async run(ctx) {
         const media = findMedia(ctx.message, ['sticker']);
-        if (!media) throw new CommandError(`🖼️ Reply to a sticker with ${ctx.prefix}toimg.`);
+        if (!media) throw new CommandError(`Reply to a sticker with ${ctx.prefix}toimg.`);
 
         const sticker = await downloadMedia(ctx.socket, media, 5 * 1024 * 1024).catch((error: unknown) => {
             throw new CommandError(error instanceof Error ? error.message : 'Could not download that sticker.');
         });
-        await ctx.send({ image: await stickerToPng(sticker), caption: '🖼️ Here is your image.' });
+        await ctx.send({ image: await stickerToPng(sticker), caption: 'Here is your image.' });
     },
 };

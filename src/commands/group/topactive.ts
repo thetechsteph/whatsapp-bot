@@ -14,7 +14,7 @@ export const topactiveCommand: Command = {
     cooldownSeconds: 5,
     async run(ctx) {
         const ranking = await loadRanking(ctx, periodFromArg(ctx, ctx.args[0]));
-        const title = `🔥 *Most active · ${periodLabel(ranking.period)}*`;
+        const title = `*Most active · ${periodLabel(ranking.period)}*`;
 
         if (ranking.entries.length === 0) {
             await ctx.reply(`${title}\n\nNo messages have been recorded in this period yet.${trackingNote(ranking)}`);

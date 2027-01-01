@@ -19,6 +19,6 @@ export const complimentCommand: Command = {
     examples: ['{p}compliment', '{p}compliment Ada'],
     async run(ctx) {
         const name = ctx.text.slice(0, 40) || ctx.sender.name;
-        await ctx.reply(`🌸 ${name}, ${pick(COMPLIMENTS)}`);
+        await ctx.reply(`${name}, ${pick(COMPLIMENTS)}`);
     },
 };

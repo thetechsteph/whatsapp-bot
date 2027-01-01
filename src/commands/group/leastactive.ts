@@ -13,7 +13,7 @@ export const leastactiveCommand: Command = {
     cooldownSeconds: 5,
     async run(ctx) {
         const ranking = await loadRanking(ctx, periodFromArg(ctx, ctx.args[0]));
-        const title = `😴 *Least active · ${periodLabel(ranking.period)}*`;
+        const title = `*Least active · ${periodLabel(ranking.period)}*`;
 
         if (ranking.entries.length === 0) {
             await ctx.reply(`${title}\n\nNo messages have been recorded in this period yet.${trackingNote(ranking)}`);
@@ -27,7 +27,7 @@ export const leastactiveCommand: Command = {
         const silent = ranking.groupSize - ranking.entries.length;
 
         await ctx.reply(
-            `${title}\n_Only members who sent at least one message._\n\n${lines.join('\n')}\n\n🤫 ${plural(Math.max(0, silent), 'member')} sent nothing (see ${ctx.prefix}activity)${trackingNote(ranking)}`,
+            `${title}\n_Only members who sent at least one message._\n\n${lines.join('\n')}\n\n${plural(Math.max(0, silent), 'member')} sent nothing (see ${ctx.prefix}activity)${trackingNote(ranking)}`,
             mentions.length ? mentions : undefined,
         );
     },

@@ -7,7 +7,7 @@ export const shutdownCommand: Command = {
     category: 'owner',
     ownerOnly: true,
     async run(ctx) {
-        await ctx.reply('🌙 The Knight is retiring for now. Goodbye!');
+        await ctx.reply('The Knight is retiring for now. Goodbye!');
         await shutdown(0, 'owner command');
     },
 };

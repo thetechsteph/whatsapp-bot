@@ -1,9 +1,9 @@
-# 👑 The Empress's Loyal Knight
+# The Empress's Loyal Knight
 
-> *A loyal companion for your WhatsApp experience.*
+> *Royal service. Absolute loyalty.*
 > **Project 002** of my *100 Projects* journey.
 
-A modular WhatsApp bot written in **TypeScript** on top of [Baileys](https://github.com/WhiskeySockets/Baileys) (an unofficial WhatsApp Web library). It has 62 commands across general, group, utility, fun and owner categories, a self-generating menu, proper owner/admin permission checks, and **group status posting** (`.gcstatus`), and a **warning and moderation system** with admin-reviewed spam/abuse flagging.
+A modular WhatsApp bot written in **TypeScript** on top of [Baileys](https://github.com/WhiskeySockets/Baileys) (an unofficial WhatsApp Web library). It has 65 commands across general, group, utility, fun and owner categories, a self-generating menu, proper owner/admin permission checks, and **group status posting** (`.gcstatus`), and a **warning and moderation system** with admin-reviewed spam/abuse flagging.
 
 
 ---
@@ -30,11 +30,13 @@ Default prefix is `.` (change with `.setprefix`). Commands marked 🛡️ need g
 | `.alive` | Shows the bot is online |
 | `.uptime` | How long the bot has been running |
 | `.owner` | Owner contact information |
-| `.info` | Bot information |
+| `.info` (`.about`) | Bot information |
 | `.runtime` | Node version, platform, memory, uptime |
 | `.echo <text>` | Repeats text (never pings anyone) |
 | `.version` | Current version |
 | `.whoami` | Shows how the bot identifies you (full IDs in private chat only) – handy for setting up the owner |
+| `.knight` | Summons the knight. A royal greeting for the Empress, a dry reply for everyone else |
+| `.bye` (`.farewell`) | A farewell, in character |
 
 ### Group (groups only)
 | Command | What it does |
@@ -87,6 +89,7 @@ Activity `period` is `day` (today), `week` (last 7 days, the default) or `month`
 | Command | What it does |
 |---|---|
 | `.setprefix <prefix>` | Changes the prefix (1–3 symbols, saved in `data/settings.json`) |
+| `.setemblem` | Sets the bot's WhatsApp profile picture to the knight's emblem |
 | `.shutdown` | Graceful shutdown |
 | `.restart` 🔑 | Needs `RESTART_ENABLED=true` and a process manager |
 | `.broadcast <message>` 🔑 | Previews, then `.broadcast confirm` sends to `BROADCAST_JIDS` (max 20, 2 s apart) |
@@ -144,7 +147,7 @@ For a normal run: `npm run build && npm start`.
 |---|---|
 | `npm run dev` | Run with auto-restart (`tsx watch`) |
 | `npm run typecheck` | Strict TypeScript check (source + tests) |
-| `npm test` | 219 offline tests |
+| `npm test` | 265 offline tests |
 | `npm run build` | Compile to `dist/` |
 | `npm start` | Run the compiled bot |
 
@@ -221,6 +224,26 @@ A message that reaches a score of 3 is **flagged** and appears in `.flags`. Dete
 { "mild": ["word1", "word2"], "severe": ["word3"] }
 ```
 
+## The Royal Protocol
+
+The knight is sworn to **the Empress of Thek**, who is whoever `OWNER_NUMBER` identifies. Its voice depends on who it is speaking to:
+
+| Who | Tone |
+|---|---|
+| The Empress (the owner) | Devoted and theatrical: royal titles, dramatic acknowledgement, flattering wit |
+| Group admins | Respectful and professional, occasionally cheeky |
+| Members | Dry, sarcastic, playfully arrogant |
+| Challengers (non-owners reaching for owner-only commands) | Dramatic disapproval and gentle reminders that the throne is occupied |
+
+- **Where it applies:** greetings, `.knight`, `.bye`, permission refusals, cooldown notices, unknown commands, missing or invalid arguments, internal errors, and `.menu`, `.help`, `.info`, `.ping`, `.alive`, `.owner`. Other command output stays plain and natural.
+- **The joke never hides the facts.** A refusal or error is an in-character line followed by the original plain message, so the reason or the correct usage is always shown. Personality only chooses words: permissions, access control and cooldowns are decided before it speaks and cannot be changed by it.
+- **Gentle by design:** the humour is about the situation, never the person's worth. There are no insults. Moderation commands (`.warn`, `.warnings`, `.resetwarnings`, `.warnconfig`, `.modlogs`, `.flags`) stay neutral and professional.
+- **Greetings:** `hello`, `hello everyone`, `hi`, `hii`, `hey`, `heyy` (stretched spellings too), only at the **start** of a short message (6 words or fewer) and only as a whole word, so "history" or "oh hello" do nothing. Cooldowns: once per person every 10 minutes and once per group every minute. People the bot would refuse commands from get no reply.
+- **Identity and menu:** `.menu` opens with the bot's name in gothic lettering, the tagline "Royal service. Absolute loyalty.", and its oath. It lists every category's commands in rows, and `.menu <category>` gives short descriptions. Both are generated from the real command list, so they never show a command that does not exist or is unavailable.
+- **Emblem:** a golden sword raised before a shield on deep navy (`assets/emblem.svg`, rendered to PNG with the existing `sharp` library). It is attached to `.info`, and the owner can set it as the bot's profile picture with `.setemblem`.
+- **Style rules:** gothic lettering only for the bot's name and category headings; WhatsApp *bold*, _italic_ and `monospace` through the helpers in `src/personality/format.ts`; emoji kept to a small functional set (✅ ❌ for outcomes, medals for ranks, 🔴 🟠 for flag severity, ⚠ for warnings).
+- **Changing the voice:** every line lives in `src/personality/lines.ts`, grouped by situation and audience. Edit or add lines there; no other file needs to change. Tests check that every situation has lines for every audience, that no line repeats back to back, and that no line contains insults or emoji.
+
 ## Activity tracking
 
 The bot counts messages sent by members **in groups**, separately for each group, in `data/activity.json`. **Only numbers are stored, never message text.** Not counted: the bot's own messages, private chats, reactions, edits, deletions, group notices (joins/leaves) and duplicates. The same person is counted once even if WhatsApp shows them as a phone number and as a LID. Days are UTC and counts older than 35 days are deleted automatically. Only current group members are ranked. Names come from the name a member had when they last spoke, so leaderboards do not tag anyone unless a name was never saved.
@@ -255,6 +278,7 @@ Commands that tag people (`.tagall`, `.hidetag`, `.admins`, `.warn`, welcome mes
 - Detection memory (recent activity) resets when the bot restarts.
 - `.warn` needs a reply; a warned member is notified by an @mention in the group, not a private message.
 - Because of the access gate, in private mode members who are not approved cannot use `.warnings` on themselves, although warnings and detection still apply to them.
+- The knight's replies are canned lines chosen at random (no AI), so the humour has a limited range, and the gothic headings use Unicode letters that screen readers may read poorly.
 - A mistaken `.correct`/`.wrong` cannot be undone (there is no `.undo`); the answer cannot be re-scored.
 - Activity statistics cover only the time since the bot started tracking a group; month and week views are rolling windows, not calendar weeks or months.
 - Tagging by phone number depends on WhatsApp providing the number; in the rare case it cannot be found, that one tag falls back to the LID and may not notify.

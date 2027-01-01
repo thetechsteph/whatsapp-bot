@@ -9,6 +9,7 @@ export const resetwarningsCommand: Command = {
     name: 'resetwarnings',
     description: "Reset a member's warnings. Admins only.",
     category: 'group',
+    tone: 'neutral',
     aliases: ['resetwarns', 'clearwarnings'],
     usage: '(reply to or @mention a member)',
     examples: ['Reply to a member with {p}resetwarnings'],
@@ -38,6 +39,6 @@ export const resetwarningsCommand: Command = {
             targetName: target.identity.name === 'Unknown' ? '' : target.identity.name,
             detail: `${cleared} warning(s) cleared`,
         });
-        await ctx.reply(`✅ Warnings reset for ${who} (${cleared} cleared).\n🛡️ Reset by: ${ctx.sender.name}`, mention);
+        await ctx.reply(`✅ Warnings reset for ${who} (${cleared} cleared).\nReset by: ${ctx.sender.name}`, mention);
     },
 };

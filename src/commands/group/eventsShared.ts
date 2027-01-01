@@ -44,7 +44,7 @@ export async function renderScoreboard(ctx: CommandContext, event: CompEvent, he
     const body = board.length ? lines.join('\n') + more : 'No points have been awarded yet.';
 
     return {
-        text: `${heading}\n🎯 *${event.name}*\n\n${body}\n\n👥 ${plural(board.length, 'participant')}`,
+        text: `${heading}\n*${event.name}*\n\n${body}\n\n${plural(board.length, 'participant')}`,
         mentions,
     };
 }

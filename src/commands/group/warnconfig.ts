@@ -5,7 +5,7 @@ import { canonicalId } from '../../core/identity.js';
 import type { Command, CommandContext } from '../types.js';
 import { CommandError } from '../types.js';
 
-const onOff = (value: boolean): string => (value ? '🟢 on' : '🔴 off');
+const onOff = (value: boolean): string => (value ? 'on' : 'off');
 
 const ACTION_TEXT: Record<WarnAction, string> = {
     none: 'none (only announce it)',
@@ -15,12 +15,12 @@ const ACTION_TEXT: Record<WarnAction, string> = {
 
 function showSettings(settings: ModSettings, prefix: string): string {
     return [
-        '⚙️ *Warning settings*',
+        '*Warning settings*',
         '',
-        `📊 Limit: ${settings.limit} warnings`,
-        `⚡ At the limit: ${ACTION_TEXT[settings.action]}`,
-        `🔎 Detection (flags for admin review): ${onOff(settings.detection)}`,
-        `📣 Flag alerts in the group: ${onOff(settings.alerts)}`,
+        `Limit: ${settings.limit} warnings`,
+        `At the limit: ${ACTION_TEXT[settings.action]}`,
+        `Detection (flags for admin review): ${onOff(settings.detection)}`,
+        `Flag alerts in the group: ${onOff(settings.alerts)}`,
         '',
         `${prefix}warnconfig limit <${MIN_LIMIT}-${MAX_LIMIT}>`,
         `${prefix}warnconfig action <${WARN_ACTIONS.join('|')}>`,
@@ -40,6 +40,7 @@ export const warnconfigCommand: Command = {
     name: 'warnconfig',
     description: 'Configure warnings and detection for this group. Admins only.',
     category: 'group',
+    tone: 'neutral',
     usage: '[limit <n> | action <none|notify|kick> | detection <on|off> | alerts <on|off>]',
     examples: ['{p}warnconfig', '{p}warnconfig limit 3', '{p}warnconfig action kick', '{p}warnconfig detection on'],
     adminOnly: true,
@@ -70,7 +71,7 @@ export const warnconfigCommand: Command = {
                 }
                 // Removing members needs admin rights, so check up front instead of failing later.
                 if (value === 'kick' && !(await ctx.group()).botIsAdmin) {
-                    throw new CommandError('🤖 I need to be a group admin before removal can be enabled. Please make me an admin first.');
+                    throw new CommandError('I need to be a group admin before removal can be enabled. Please make me an admin first.');
                 }
                 await applyChange(ctx, { action: value as WarnAction }, `Action at the limit changed: ${current.action} → ${value}.`);
                 return;

@@ -22,8 +22,8 @@ export const adminsCommand: Command = {
         // "@user" text + the mentions list makes WhatsApp show real names instead of numbers.
         const ownerTag = owner ? await mentionOf(ctx.socket, owner) : undefined;
         const otherTags = await mentionsOf(ctx.socket, others);
-        const lines = [...(ownerTag ? [`👑 Owner: ${ownerTag.tag}`] : []), ...otherTags.map((m) => `🛡️ ${m.tag}`)];
+        const lines = [...(ownerTag ? [`Owner: ${ownerTag.tag}`] : []), ...otherTags.map((m) => `${m.tag}`)];
 
-        await ctx.reply(`🛡️ *Group admins (${admins.length})*\n\n${lines.join('\n')}`, jidsOf([...(ownerTag ? [ownerTag] : []), ...otherTags]));
+        await ctx.reply(`*Group admins (${admins.length})*\n\n${lines.join('\n')}`, jidsOf([...(ownerTag ? [ownerTag] : []), ...otherTags]));
     },
 };

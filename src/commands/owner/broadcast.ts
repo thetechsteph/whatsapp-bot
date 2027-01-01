@@ -50,7 +50,7 @@ export const broadcastCommand: Command = {
 
         if (action === 'cancel') {
             pending = undefined;
-            await ctx.reply('🚫 Broadcast cancelled.');
+            await ctx.reply('Broadcast cancelled.');
             return;
         }
 
@@ -63,13 +63,13 @@ export const broadcastCommand: Command = {
             const { text } = pending;
             pending = undefined; // clear first so a double "confirm" can never send twice
             const list = targets();
-            await ctx.reply(`📤 Sending to ${list.length} chat(s)...`);
+            await ctx.reply(`Sending to ${list.length} chat(s)...`);
 
             let sent = 0;
             const failed: string[] = [];
             for (const jid of list) {
                 try {
-                    await ctx.socket.sendMessage(jid, { text: `📣 *${config.shortName}*\n\n${text}` });
+                    await ctx.socket.sendMessage(jid, { text: `*${config.shortName}*\n\n${text}` });
                     sent++;
                 } catch (error) {
                     failed.push(jid);
@@ -88,7 +88,7 @@ export const broadcastCommand: Command = {
         const count = targets().length;
         await ctx.reply(
             [
-                '📋 *Broadcast preview*',
+                '*Broadcast preview*',
                 '',
                 ctx.text,
                 '',

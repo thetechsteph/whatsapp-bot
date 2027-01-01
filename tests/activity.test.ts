@@ -159,7 +159,7 @@ describe('.leaderboard', () => {
         assert.match(text, /🥈 Tom — 20 messages/);
         assert.match(text, /🥈 Boss — 20 messages/, 'a tie shares the rank');
         assert.doesNotMatch(text, /Ghost/);
-        assert.match(text, /Total: 90 messages · 👥 3 active/);
+        assert.match(text, /Total: 90 messages · 3 active/);
     });
 
     it('defaults to the week and has a friendly empty state', async () => {

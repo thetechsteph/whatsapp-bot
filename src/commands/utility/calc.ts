@@ -12,9 +12,9 @@ export const calcCommand: Command = {
     minArgs: 1,
     async run(ctx) {
         try {
-            await ctx.reply(`🧮 ${ctx.text} = *${calculate(ctx.text)}*`);
+            await ctx.reply(`${ctx.text} = *${calculate(ctx.text)}*`);
         } catch (error) {
-            throw new CommandError(`🧮 ${error instanceof Error ? error.message : 'Invalid expression.'}`);
+            throw new CommandError(`${error instanceof Error ? error.message : 'Invalid expression.'}`);
         }
     },
 };

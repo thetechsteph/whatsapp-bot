@@ -10,6 +10,7 @@ import { usersCommand } from "./users.js";
 import { blockCommand } from "./block.js";
 import { unblockCommand } from "./unblock.js";
 import { accessCommand } from './access.js';
+import { setemblemCommand } from './setemblem.js';
 
 export const ownerCommands: Command[] = [
   accessCommand,
@@ -22,4 +23,5 @@ export const ownerCommands: Command[] = [
   restartCommand,
   shutdownCommand,
   setprefixCommand,
+  setemblemCommand,
 ];

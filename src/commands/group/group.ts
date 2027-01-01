@@ -10,9 +10,9 @@ export const groupHelpCommand: Command = {
         const commands = getVisibleCommands(ctx.isOwner).filter((c) => c.category === 'group');
 
         const lines = commands.map((c) => {
-            const lock = c.adminOnly ? ' 🛡️' : '';
-            return `• ${ctx.prefix}${c.name}${lock} - ${c.description}`;
+            const note = c.adminOnly ? ' (admins)' : '';
+            return `• ${ctx.prefix}${c.name}${note} - ${c.description}`;
         });
-        await ctx.reply(`👥 *Group commands*\n\n${lines.join('\n')}\n\n🛡️ = group admins only`);
+        await ctx.reply(`*Group commands*\n\n${lines.join('\n')}`);
     },
 };

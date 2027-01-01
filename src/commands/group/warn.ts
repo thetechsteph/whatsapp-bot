@@ -12,6 +12,7 @@ export const warnCommand: Command = {
     name: 'warn',
     description: 'Warn a member (reply to their message). Admins only.',
     category: 'group',
+    tone: 'neutral',
     usage: '[reason]  (reply to the member\'s message)',
     examples: ['Reply to a message with {p}warn', 'Reply to a message with {p}warn Spamming links'],
     adminOnly: true,
@@ -65,9 +66,9 @@ export const warnCommand: Command = {
         await ctx.reply(
             [
                 `⚠️ ${member.tag} has been warned.`,
-                `📝 Reason: ${reason || 'No reason given'}`,
-                `📊 Warnings: ${count}/${limit}`,
-                `🛡️ By: ${ctx.sender.name}`,
+                `Reason: ${reason || 'No reason given'}`,
+                `Warnings: ${count}/${limit}`,
+                `By: ${ctx.sender.name}`,
             ].join('\n'),
             [member.jid],
         );

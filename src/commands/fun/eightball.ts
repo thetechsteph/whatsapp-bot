@@ -17,6 +17,6 @@ export const eightballCommand: Command = {
     examples: ['{p}8ball Will it rain tomorrow?'],
     minArgs: 1,
     async run(ctx) {
-        await ctx.reply(`🎱 ${pick(ANSWERS)}`);
+        await ctx.reply(`${pick(ANSWERS)}`);
     },
 };

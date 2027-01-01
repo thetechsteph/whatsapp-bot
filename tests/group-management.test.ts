@@ -294,7 +294,7 @@ describe('.groupinfo and .admins', () => {
         const { sent } = await run(msg({ text: '.admins', ...asMember }), meta);
         const text = String(sent[0]?.content['text']);
         assert.match(text, /Group admins \(2\)/);
-        assert.ok(text.indexOf('👑 Owner: @2348000000003') < text.indexOf('🛡️ @2348000000002'), 'owner must come first');
+        assert.ok(text.indexOf('Owner: @2348000000003') < text.indexOf('@2348000000002'), 'owner must come first');
         assert.deepEqual(sent[0]?.content['mentions'], [ADMIN_PN, MEMBER_PN]);
     });
 

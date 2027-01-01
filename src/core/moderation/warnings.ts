@@ -29,7 +29,7 @@ export async function handleThreshold(ctx: CommandContext, target: Target, count
     };
     addLog(ctx.chatId, { ...logBase, action: 'threshold', detail: `${count}/${settings.limit}, action: ${settings.action}` });
 
-    const reached = `🚨 ${who} has reached the warning limit (${count}/${settings.limit}).`;
+    const reached = `${who} has reached the warning limit (${count}/${settings.limit}).`;
 
     if (settings.action === 'none') {
         await ctx.reply(`${reached}\nNo automatic action is configured, so admins can decide what to do.`, [targetId]);
@@ -38,7 +38,7 @@ export async function handleThreshold(ctx: CommandContext, target: Target, count
 
     if (settings.action === 'notify') {
         const admins = await mentionsOf(ctx.socket, group.admins);
-        await ctx.reply(`${reached}\n📣 Admins: ${admins.map((m) => m.tag).join(' ')}`, [targetId, ...jidsOf(admins)]);
+        await ctx.reply(`${reached}\nAdmins: ${admins.map((m) => m.tag).join(' ')}`, [targetId, ...jidsOf(admins)]);
         return;
     }
 
@@ -61,7 +61,7 @@ export async function handleThreshold(ctx: CommandContext, target: Target, count
         clearWarnings(ctx.chatId, getIdentityKeys(target.identity));
         invalidateGroup(ctx.chatId);
         addLog(ctx.chatId, { ...logBase, action: 'kick', detail: `reached ${count}/${settings.limit} warnings` });
-        await ctx.reply(`${reached}\n🚪 They have been removed from the group as configured. Their warnings were cleared.`, [targetId]);
+        await ctx.reply(`${reached}\nThey have been removed from the group as configured. Their warnings were cleared.`, [targetId]);
     } catch (error) {
         logger.error(`Could not remove a member from ${ctx.chatId}: ${String(error)}`);
         addLog(ctx.chatId, { ...logBase, action: 'kick_failed', detail: 'WhatsApp refused the removal' });

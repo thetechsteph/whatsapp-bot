@@ -7,6 +7,6 @@ export const uptimeCommand: Command = {
     description: 'Show how long the bot has been running.',
     category: 'general',
     async run(ctx) {
-        await ctx.reply(`⏱️ Uptime: ${formatDuration(Date.now() - startedAt)}`);
+        await ctx.reply(`Uptime: ${formatDuration(Date.now() - startedAt)}`);
     },
 };

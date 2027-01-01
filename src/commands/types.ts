@@ -65,6 +65,12 @@ export interface Command {
     /** Seconds a user must wait between uses (owner is exempt). Default 2. */
     cooldownSeconds?: number;
 
+    /**
+     * "neutral" keeps error messages plain (used for moderation, where jokes would be out of place).
+     * Everything else gets the knight's in-character preface on errors.
+     */
+    tone?: 'neutral';
+
     /** Return false to hide the command (e.g. a required API key is missing). */
     isAvailable?: () => boolean;
     /** Human note for the docs, e.g. "Needs OPENWEATHER_API_KEY". */

@@ -27,17 +27,17 @@ export const eventhistoryCommand: Command = {
             if (!event) throw new CommandError(`There is no event #${id} in this group's history.`);
             if (event.status === 'active') throw new CommandError(`Event #${id} is still running. Use ${ctx.prefix}mypoints to see your score.`);
 
-            const { text, mentions } = await renderScoreboard(ctx, event, `📜 *Event #${event.id} — final results*`);
-            await ctx.reply(`${text}\n\n🕒 ${formatDateTime(event.endedAt ?? event.createdAt)}`, mentions.length ? mentions : undefined);
+            const { text, mentions } = await renderScoreboard(ctx, event, `*Event #${event.id} — final results*`);
+            await ctx.reply(`${text}\n\n${formatDateTime(event.endedAt ?? event.createdAt)}`, mentions.length ? mentions : undefined);
             return;
         }
 
         const history = getHistory(ctx.chatId);
         const running = getActiveEvent(ctx.chatId);
-        const runningNote = running ? `\n\n▶️ Currently running: *${running.name}*` : '';
+        const runningNote = running ? `\n\nCurrently running: *${running.name}*` : '';
 
         if (history.length === 0) {
-            await ctx.reply(`📜 No events have finished in this group yet.${runningNote}`);
+            await ctx.reply(`No events have finished in this group yet.${runningNote}`);
             return;
         }
 
@@ -52,7 +52,7 @@ export const eventhistoryCommand: Command = {
         });
 
         await ctx.reply(
-            `📜 *Past events (${history.length})*\n\n${lines.join('\n\n')}${history.length > LISTED ? `\n\n…and ${history.length - LISTED} older` : ''}${runningNote}\n\nDetails: ${ctx.prefix}eventhistory <number>`,
+            `*Past events (${history.length})*\n\n${lines.join('\n\n')}${history.length > LISTED ? `\n\n…and ${history.length - LISTED} older` : ''}${runningNote}\n\nDetails: ${ctx.prefix}eventhistory <number>`,
             named.flatMap((n) => n.mentions).length ? named.flatMap((n) => n.mentions) : undefined,
         );
     },

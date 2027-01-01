@@ -17,6 +17,6 @@ export const qrCommand: Command = {
         if (ctx.text.length > MAX_LENGTH) throw new CommandError(`That text is too long (max ${MAX_LENGTH} characters).`);
 
         const image = await QRCode.toBuffer(ctx.text, { width: 512, margin: 2, errorCorrectionLevel: 'M' });
-        await ctx.send({ image, caption: '🔳 Your QR code' });
+        await ctx.send({ image, caption: 'Your QR code' });
     },
 };

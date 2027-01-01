@@ -13,6 +13,7 @@ export const flagsCommand: Command = {
     name: 'flags',
     description: 'Review messages flagged as suspicious. Admins only.',
     category: 'group',
+    tone: 'neutral',
     usage: '[dismiss <number|all>]',
     examples: ['{p}flags', '{p}flags dismiss 3', '{p}flags dismiss all'],
     adminOnly: true,
@@ -73,7 +74,7 @@ export const flagsCommand: Command = {
         const more = flags.length > SHOWN ? `\n…and ${flags.length - SHOWN} older flag(s).` : '';
         await ctx.reply(
             [
-                `🔎 *Flagged for review (${flags.length})*`,
+                `*Flagged for review (${flags.length})*`,
                 'These are automatic guesses and may be wrong. Nothing was done to anyone.',
                 '',
                 lines.join('\n\n'),

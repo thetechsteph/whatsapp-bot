@@ -14,7 +14,7 @@ export const leaderboardCommand: Command = {
     cooldownSeconds: 5,
     async run(ctx) {
         const ranking = await loadRanking(ctx, periodFromArg(ctx, ctx.args[0]));
-        const title = `🏆 *Leaderboard · ${periodLabel(ranking.period)}*`;
+        const title = `*Leaderboard · ${periodLabel(ranking.period)}*`;
 
         if (ranking.entries.length === 0) {
             await ctx.reply(`${title}\n\nNo messages have been recorded in this period yet.${trackingNote(ranking)}`);
@@ -26,7 +26,7 @@ export const leaderboardCommand: Command = {
         const lines = top.map((e, i) => `${medal(e.rank)} ${names[i]} — ${plural(e.count, 'message')} (${share(e.count, ranking.total)})`);
 
         await ctx.reply(
-            `${title}\n\n${lines.join('\n')}\n\n💬 Total: ${plural(ranking.total, 'message')} · 👥 ${ranking.entries.length} active${trackingNote(ranking)}`,
+            `${title}\n\n${lines.join('\n')}\n\nTotal: ${plural(ranking.total, 'message')} · ${ranking.entries.length} active${trackingNote(ranking)}`,
             mentions.length ? mentions : undefined,
         );
     },

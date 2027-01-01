@@ -10,7 +10,7 @@ function score(a: string, b: string): number {
 }
 
 function verdict(percent: number): string {
-    if (percent >= 90) return 'A match written in the stars! ✨';
+    if (percent >= 90) return 'A match written in the stars! ';
     if (percent >= 70) return 'Looking very promising!';
     if (percent >= 50) return 'There is something there.';
     if (percent >= 30) return 'Maybe as good friends.';
@@ -35,6 +35,6 @@ export const shipCommand: Command = {
         const percent = score(first, second);
         const filled = Math.round(percent / 10);
         const bar = '█'.repeat(filled) + '░'.repeat(10 - filled);
-        await ctx.reply(`💞 *${first}* + *${second}*\n${bar} ${percent}%\n${verdict(percent)}`);
+        await ctx.reply(`*${first}* + *${second}*\n${bar} ${percent}%\n${verdict(percent)}`);
     },
 };

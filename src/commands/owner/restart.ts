@@ -15,7 +15,7 @@ export const restartCommand: Command = {
     needsConfig: 'Set RESTART_ENABLED=true and run under pm2/systemd/Docker',
     isAvailable: () => config.restartEnabled,
     async run(ctx) {
-        await ctx.reply('🔄 Restarting... I will be back shortly.');
+        await ctx.reply('Restarting... I will be back shortly.');
         await shutdown(RESTART_EXIT_CODE, 'owner restart');
     },
 };

@@ -12,7 +12,7 @@ export const activityCommand: Command = {
     cooldownSeconds: 5,
     async run(ctx) {
         const ranking = await loadRanking(ctx, periodFromArg(ctx, ctx.args[0]));
-        const title = `📊 *Group activity · ${periodLabel(ranking.period)}*`;
+        const title = `*Group activity · ${periodLabel(ranking.period)}*`;
 
         if (ranking.entries.length === 0) {
             await ctx.reply(`${title}\n\nNo messages have been recorded in this period yet.${trackingNote(ranking)}`);
@@ -27,11 +27,11 @@ export const activityCommand: Command = {
             [
                 title,
                 '',
-                `💬 Messages: ${ranking.total}`,
-                `👥 Active members: ${active} of ${ranking.groupSize} (${share(active, ranking.groupSize)})`,
-                `🤫 Silent members: ${Math.max(0, ranking.groupSize - active)}`,
-                `📈 Average per active member: ${(ranking.total / active).toFixed(1)}`,
-                `🔥 Busiest: ${names[0]} (${plural(busiest?.count ?? 0, 'message')})`,
+                `Messages: ${ranking.total}`,
+                `Active members: ${active} of ${ranking.groupSize} (${share(active, ranking.groupSize)})`,
+                `Silent members: ${Math.max(0, ranking.groupSize - active)}`,
+                `Average per active member: ${(ranking.total / active).toFixed(1)}`,
+                `Busiest: ${names[0]} (${plural(busiest?.count ?? 0, 'message')})`,
             ].join('\n') + trackingNote(ranking),
             mentions.length ? mentions : undefined,
         );

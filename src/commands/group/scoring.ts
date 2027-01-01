@@ -49,7 +49,7 @@ export async function scoreAnswer(ctx: CommandContext, direction: 1 | -1): Promi
     const member = await mentionOf(ctx.socket, target.participant);
 
     await ctx.reply(
-        `${direction === 1 ? '✅' : '❌'} ${member.tag}: ${signed(delta)} point${Math.abs(delta) === 1 ? '' : 's'}\n🎯 ${event.name} — total: *${total}*`,
+        `${direction === 1 ? '✅' : '❌'} ${member.tag}: ${signed(delta)} point${Math.abs(delta) === 1 ? '' : 's'}\n${event.name} — total: *${total}*`,
         [member.jid],
     );
 }

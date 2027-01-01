@@ -27,16 +27,16 @@ export const weatherCommand: Command = {
             `?q=${encodeURIComponent(ctx.text)}&units=metric&appid=${config.openWeatherKey}`;
 
         const { status, data } = await fetchJson<WeatherResponse>(url);
-        if (status === 404) throw new CommandError(`🌦️ I could not find "${ctx.text}".`);
-        if (status !== 200 || !data?.main) throw new CommandError('🌦️ The weather service is not responding right now.');
+        if (status === 404) throw new CommandError(`I could not find "${ctx.text}".`);
+        if (status !== 200 || !data?.main) throw new CommandError('The weather service is not responding right now.');
 
         await ctx.reply(
             [
-                `🌦️ *${data.name ?? ctx.text}${data.sys?.country ? `, ${data.sys.country}` : ''}*`,
+                `*${data.name ?? ctx.text}${data.sys?.country ? `, ${data.sys.country}` : ''}*`,
                 `${data.weather?.[0]?.description ?? 'No description'}`,
-                `🌡️ ${Math.round(data.main.temp)}°C (feels like ${Math.round(data.main.feels_like)}°C)`,
-                `💧 Humidity: ${data.main.humidity}%`,
-                ...(data.wind ? [`💨 Wind: ${data.wind.speed} m/s`] : []),
+                `${Math.round(data.main.temp)}°C (feels like ${Math.round(data.main.feels_like)}°C)`,
+                `Humidity: ${data.main.humidity}%`,
+                ...(data.wind ? [`Wind: ${data.wind.speed} m/s`] : []),
             ].join('\n'),
         );
     },

@@ -31,8 +31,8 @@ export const welcomeCommand: Command = {
 
     if (!action) {
       await ctx.reply(
-        `👋 *WELCOME SETTINGS*\n\n` +
-          `Status: ${settings.enabled ? "🟢 Enabled" : "🔴 Disabled"}\n` +
+        `*WELCOME SETTINGS*\n\n` +
+          `Status: ${settings.enabled ? "Enabled" : "🔴 Disabled"}\n` +
           `Message:\n${settings.message}\n\n` +
           `Use:\n` +
           `• ${ctx.prefix}welcome on\n` +
@@ -52,7 +52,7 @@ export const welcomeCommand: Command = {
 
       case "off":
         setWelcomeEnabled(ctx.chatId, false);
-        await ctx.reply("🔕 Welcome messages disabled for this group.");
+        await ctx.reply("Welcome messages disabled for this group.");
         break;
 
       case "set": {

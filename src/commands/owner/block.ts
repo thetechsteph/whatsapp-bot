@@ -30,6 +30,6 @@ const identity = `${number}@s.whatsapp.net`;
 
 blockUser(identity);
 
-await ctx.reply(`🚫 User +${number} has been blocked.`);
+await ctx.reply(`User +${number} has been blocked.`);
     },
 };

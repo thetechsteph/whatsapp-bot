@@ -11,7 +11,7 @@ export const whoamiCommand: Command = {
     description: 'Show how the bot identifies you (full details in private chat).',
     category: 'general',
     async run(ctx) {
-        const lines = [`🪪 *${ctx.sender.name}*`, `Owner: ${ctx.isOwner ? 'yes 👑' : 'no'}`];
+        const lines = [`*${ctx.sender.name}*`, `Owner: ${ctx.isOwner ? 'yes ' : 'no'}`];
 
         if (ctx.isGroup) {
             const group = await ctx.group();

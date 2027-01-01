@@ -26,12 +26,12 @@ export const shortlinkCommand: Command = {
             url = new URL(ctx.args[0] as string);
             if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('bad protocol');
         } catch {
-            throw new CommandError('🔗 Please send a valid link starting with http:// or https://');
+            throw new CommandError('Please send a valid link starting with http:// or https://');
         }
 
         const { data } = await fetchJson<IsGdResponse>(`https://is.gd/create.php?format=json&url=${encodeURIComponent(url.href)}`);
-        if (!data?.shorturl) throw new CommandError(`🔗 Could not shorten that link${data?.errormessage ? `: ${data.errormessage}` : '.'}`);
+        if (!data?.shorturl) throw new CommandError(`Could not shorten that link${data?.errormessage ? `: ${data.errormessage}` : '.'}`);
 
-        await ctx.reply(`🔗 ${data.shorturl}`);
+        await ctx.reply(`${data.shorturl}`);
     },
 };

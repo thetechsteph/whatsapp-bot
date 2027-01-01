@@ -27,7 +27,9 @@ export const config = {
     // --- Identity (used in menus, help, startup messages) ---
     botName: "The Empress's Loyal Knight",
     shortName: 'Loyal Knight',
-    tagline: 'A loyal companion for your WhatsApp experience.',
+    tagline: 'Royal service. Absolute loyalty.',
+    allegiance: 'The Empress of Thek',
+    oath: 'A loyal knight sworn to serve the Empress of Thek and attend to the affairs of her kingdom.',
     project: 'Project 002 · 100 Projects',
     version: readVersion(),
 

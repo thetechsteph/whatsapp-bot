@@ -15,9 +15,9 @@ export const endeventCommand: Command = {
         const event = endActiveEvent(ctx.chatId);
         if (!event) return;
 
-        const { text, mentions } = await renderScoreboard(ctx, event, '🏁 *Event ended — final results*');
+        const { text, mentions } = await renderScoreboard(ctx, event, '*Event ended — final results*');
         await ctx.socket.sendMessage(ctx.chatId, {
-            text: `${text}\n\n🕒 ${formatDateTime(event.endedAt ?? Date.now())}\nResults are saved. See ${ctx.prefix}eventhistory.`,
+            text: `${text}\n\n${formatDateTime(event.endedAt ?? Date.now())}\nResults are saved. See ${ctx.prefix}eventhistory.`,
             ...(mentions.length ? { mentions } : {}),
         });
     },

@@ -15,7 +15,7 @@ export const accessCommand: Command = {
 
     if (!requestedMode) {
       const { mode } = getAccessData();
-      await ctx.reply(`🔐 Current bot access mode: *${mode.toUpperCase()}*`);
+      await ctx.reply(`Current bot access mode: *${mode.toUpperCase()}*`);
       return;
     }
 

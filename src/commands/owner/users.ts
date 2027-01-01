@@ -21,9 +21,9 @@ export const usersCommand: Command = {
       : "No blocked users.";
 
     await ctx.reply(
-      `👥 *BOT ACCESS LIST*\n\n` +
-        `🔓 *Approved Users (${approvedUsers.length})*\n${approvedList}\n\n` +
-        `🚫 *Blocked Users (${blockedUsers.length})*\n${blockedList}`,
+      `*BOT ACCESS LIST*\n\n` +
+        `*Approved Users (${approvedUsers.length})*\n${approvedList}\n\n` +
+        `*Blocked Users (${blockedUsers.length})*\n${blockedList}`,
     );
   },
 };

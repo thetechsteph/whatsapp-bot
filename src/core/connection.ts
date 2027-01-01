@@ -86,7 +86,7 @@ function onConnected(socket: WASocket): void {
     const owner = ownerJid();
     if (config.notifyOwnerOnStart && owner) {
         socket
-            .sendMessage(owner, { text: `👑 ${config.botName} is online.\nSend ${getPrefix()}menu to begin.` })
+            .sendMessage(owner, { text: `${config.botName} is online.\nSend ${getPrefix()}menu to begin.` })
             .catch((error: unknown) => logger.warn(`Could not notify owner: ${String(error)}`));
     }
 }

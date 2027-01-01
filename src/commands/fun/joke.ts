@@ -17,6 +17,6 @@ export const jokeCommand: Command = {
     description: 'Tell a clean joke.',
     category: 'fun',
     async run(ctx) {
-        await ctx.reply(`😄 ${pick(JOKES)}`);
+        await ctx.reply(`${pick(JOKES)}`);
     },
 };

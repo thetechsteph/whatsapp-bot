@@ -113,7 +113,7 @@ async function inspectOne(socket: WASocket, message: WAMessage): Promise<void> {
     // Optional, off by default: a short notice so admins know to look.
     if (getSettings(groupId).alerts && at - (lastAlert.get(groupId) ?? 0) >= ALERT_INTERVAL_MS) {
         lastAlert.set(groupId, at);
-        await socket.sendMessage(groupId, { text: `🔎 A message was flagged for admin review. Admins: send ${getPrefix()}flags to see it.` });
+        await socket.sendMessage(groupId, { text: `A message was flagged for admin review. Admins: send ${getPrefix()}flags to see it.` });
     }
 }
 
